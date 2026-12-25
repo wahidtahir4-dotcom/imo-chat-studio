@@ -1,4 +1,5 @@
-export type MsgKind = "text" | "voice" | "call" | "emoji";
+export type MsgKind = "text" | "voice" | "call" | "emoji" | "image" | "sticker";
+export type ThemeMode = "light" | "dark";
 export type CallType = "missed" | "canceled" | "audio" | "video" | "incoming" | "outgoing";
 export type Direction = "in" | "out";
 
@@ -22,6 +23,73 @@ export interface ChatMessage {
   read?: boolean;
   /** Waveform seed so bars look varied (kind=voice) */
   seed?: number;
+  /** Photo data URL (kind=image) */
+  image?: string;
+  /** Caption under photo (kind=image) */
+  caption?: string;
+  /** Sticker id from STICKER_PACKS (kind=sticker) */
+  stickerId?: string;
+  stickerEmoji?: string;
+  stickerBg?: string;
+  stickerLabel?: string;
+}
+
+export interface StickerDef {
+  id: string;
+  emoji: string;
+  label: string;
+  bg: string;
+}
+
+export const STICKER_PACKS: { name: string; items: StickerDef[] }[] = [
+  {
+    name: "😊 মজার",
+    items: [
+      { id: "fun-laugh", emoji: "😂", label: "হাসি", bg: "linear-gradient(145deg,#ffe29f,#ffa751)" },
+      { id: "fun-grin", emoji: "😆", label: "দাঁত বের করা হাসি", bg: "linear-gradient(145deg,#a8edea,#fed6e3)" },
+      { id: "fun-cry", emoji: "😭", label: "কান্না", bg: "linear-gradient(145deg,#89f7fe,#66a6ff)" },
+      { id: "fun-wow", emoji: "😮", label: "অবাক", bg: "linear-gradient(145deg,#fddb92,#d1fdff)" },
+      { id: "fun-cool", emoji: "😎", label: "কুল", bg: "linear-gradient(145deg,#c2e9fb,#a1c4fd)" },
+      { id: "fun-think", emoji: "🤔", label: "ভাবনা", bg: "linear-gradient(145deg,#e0c3fc,#8ec5fc)" },
+      { id: "fun-angry", emoji: "😡", label: "রাগ", bg: "linear-gradient(145deg,#f6d365,#fda085)" },
+      { id: "fun-sleep", emoji: "😴", label: "ঘুম", bg: "linear-gradient(145deg,#a1c4fd,#c2e9fb)" },
+    ],
+  },
+  {
+    name: "❤️ ভালোবাসা",
+    items: [
+      { id: "love-heart", emoji: "❤️", label: "ভালোবাসা", bg: "linear-gradient(145deg,#ff9a9e,#fecfef)" },
+      { id: "love-kiss", emoji: "💋", label: "চুমু", bg: "linear-gradient(145deg,#fecfef,#ff9a9e)" },
+      { id: "love-rose", emoji: "🌹", label: "গোলাপ", bg: "linear-gradient(145deg,#fbc2eb,#a6c1ee)" },
+      { id: "love-gift", emoji: "🎁", label: "উপহার", bg: "linear-gradient(145deg,#f6d365,#fda085)" },
+      { id: "love-couple", emoji: "💑", label: "জুটি", bg: "linear-gradient(145deg,#fad0c4,#ffd1ff)" },
+      { id: "love-ring", emoji: "💍", label: "আংটি", bg: "linear-gradient(145deg,#fdfbfb,#ebedee)" },
+      { id: "love-fire", emoji: "🔥", label: "আগুন", bg: "linear-gradient(145deg,#f83600,#f9d423)" },
+      { id: "love-star", emoji: "⭐", label: "তারা", bg: "linear-gradient(145deg,#f9d423,#ffec61)" },
+    ],
+  },
+  {
+    name: "🙏 শুভেচ্ছা",
+    items: [
+      { id: "wish-pray", emoji: "🙏", label: "নমস্কার/দোয়া", bg: "linear-gradient(145deg,#ffe29f,#ffa751)" },
+      { id: "wish-thumb", emoji: "👍", label: "ভালো", bg: "linear-gradient(145deg,#a8edea,#fed6e3)" },
+      { id: "wish-clap", emoji: "👏", label: "তালি", bg: "linear-gradient(145deg,#fddb92,#d1fdff)" },
+      { id: "wish-party", emoji: "🎉", label: "পার্টি", bg: "linear-gradient(145deg,#89f7fe,#66a6ff)" },
+      { id: "wish-cake", emoji: "🎂", label: "জন্মদিন", bg: "linear-gradient(145deg,#fbc2eb,#a6c1ee)" },
+      { id: "wish-flower", emoji: "🌸", label: "ফুল", bg: "linear-gradient(145deg,#fad0c4,#ffd1ff)" },
+      { id: "wish-sun", emoji: "☀️", label: "সূর্য", bg: "linear-gradient(145deg,#f9d423,#ffec61)" },
+      { id: "wish-moon", emoji: "🌙", label: "চাঁদ", bg: "linear-gradient(145deg,#a1c4fd,#e0c3fc)" },
+    ],
+  },
+];
+
+export function findSticker(id?: string): StickerDef | undefined {
+  if (!id) return undefined;
+  for (const pack of STICKER_PACKS) {
+    const f = pack.items.find((s) => s.id === id);
+    if (f) return f;
+  }
+  return undefined;
 }
 
 export interface Contact {
@@ -36,6 +104,7 @@ export interface Contact {
 
 export interface StudioState {
   version: number;
+  theme?: ThemeMode;
   myName: string;
   myAvatar?: string;
   contacts: Contact[];
@@ -95,6 +164,12 @@ export function seedState(): StudioState {
     ],
   };
 
+  const demoPhoto =
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#f0abfc"/></linearGradient></defs><rect width="600" height="420" fill="url(#g)"/><text x="300" y="220" font-size="110" text-anchor="middle">🌹</text><text x="300" y="300" font-size="34" fill="#ffffff" text-anchor="middle" font-family="sans-serif">ডেমো ছবি</text></svg>`
+    );
+
   const demo = (name: string, relation: string, status: string): Contact => ({
     id: uid(),
     name,
@@ -107,6 +182,8 @@ export function seedState(): StudioState {
       m("voice", "in", "2026-12-24", "8:07 PM", { duration: 12, seed: 31 }),
       m("call", "in", "2026-12-25", "9:15 AM", { callType: "incoming", callDuration: "3 min 20 sec" }),
       m("emoji", "out", "2026-12-25", "9:16 AM", { text: "❤️" }),
+      m("sticker", "in", "2026-12-25", "9:17 AM", { stickerId: "love-rose", stickerEmoji: "🌹", stickerBg: "linear-gradient(145deg,#fbc2eb,#a6c1ee)", stickerLabel: "গোলাপ", text: "🌹" }),
+      m("image", "out", "2026-12-25", "9:18 AM", { image: demoPhoto, caption: "এটা একটা ডেমো ছবি 📷" }),
     ],
   });
 
@@ -122,7 +199,8 @@ export function seedState(): StudioState {
   ];
 
   return {
-    version: 1,
+    version: 2,
+    theme: "light",
     myName: "আমি",
     contacts,
     activeId: ummeda.id,
@@ -166,6 +244,8 @@ export function lastMessagePreview(c: Contact): string {
   if (last.kind === "text") return last.text || "";
   if (last.kind === "emoji") return last.text || "😊";
   if (last.kind === "voice") return `🎤 ভয়েস মেসেজ · ${fmtDur(last.duration)}`;
+  if (last.kind === "image") return "📷 ছবি";
+  if (last.kind === "sticker") return `${last.stickerEmoji || last.text || "🎨"} স্টিকার`;
   const map: Record<string, string> = {
     missed: "Missed Audio Call",
     canceled: "Canceled",

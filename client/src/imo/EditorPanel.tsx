@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CallType, ChatMessage, Contact, MsgKind } from "./types";
-import { nowTime, todayISO, uid } from "./types";
+import { findSticker, nowTime, STICKER_PACKS, todayISO, uid } from "./types";
 
 const EMOJIS = ["😊", "😂", "❤️", "🙏", "😭", "😆", "🌹", "🎁", "💋", "💕", "👍", "🔥"];
 
@@ -23,6 +23,54 @@ export function fileToDataURL(file: File, cb: (url: string) => void) {
     img.src = String(reader.result);
   };
   reader.readAsDataURL(file);
+}
+
+export function fileToPhotoURL(file: File, cb: (url: string) => void) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 900;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) { cb(String(reader.result)); return; }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      cb(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => cb(String(reader.result));
+    img.src = String(reader.result);
+  };
+  reader.readAsDataURL(file);
+}
+
+function StickerPicker({ value, onPick }: { value?: string; onPick: (id: string) => void }) {
+  return (
+    <div>
+      {STICKER_PACKS.map((pack) => (
+        <div key={pack.name} className="sticker-pack">
+          <div className="sticker-pack-name">{pack.name}</div>
+          <div className="sticker-grid">
+            {pack.items.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className={`sticker-pick ${value === s.id ? "sticker-pick-on" : ""}`}
+                style={{ background: s.bg }}
+                onClick={() => onPick(s.id)}
+                title={s.label}
+              >
+                <span>{s.emoji}</span>
+                <small>{s.label}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -107,6 +155,53 @@ export function MessageEditor({
           </div>
         )}
 
+        {draft.kind === "image" && (
+          <>
+            <Field label="ছবি">
+              <div className="photo-edit">
+                {draft.image ? (
+                  <img src={draft.image} alt="ছবি" />
+                ) : (
+                  <div className="photo-ph">🖼️ কোনো ছবি নেই</div>
+                )}
+                <div className="avatar-btns">
+                  <label className="btn-soft file-label">
+                    📷 ছবি বসান / বদলান
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) fileToPhotoURL(f, (url) => set({ image: url }));
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {draft.image && (
+                    <button type="button" className="btn-soft" onClick={() => set({ image: undefined })}>ছবি সরান</button>
+                  )}
+                </div>
+              </div>
+            </Field>
+            <Field label="ছবির নিচের লেখা (caption)">
+              <input type="text" value={draft.caption || ""} onChange={(e) => set({ caption: e.target.value })} placeholder="যেমন: আজকের ছবি 📷" />
+            </Field>
+          </>
+        )}
+
+        {draft.kind === "sticker" && (
+          <Field label="স্টিকার বেছে নিন">
+            <StickerPicker
+              value={draft.stickerId}
+              onPick={(id) => {
+                const s = findSticker(id);
+                set({ stickerId: id, stickerEmoji: s?.emoji, stickerBg: s?.bg, stickerLabel: s?.label, text: s?.emoji });
+              }}
+            />
+          </Field>
+        )}
+
         {draft.kind === "call" && (
           <>
             <Field label="কলের ধরন">
@@ -153,13 +248,30 @@ export function AddMessageSheet({ onAdd, onClose }: { onAdd: (m: ChatMessage) =>
   const [callType, setCallType] = useState<CallType>("missed");
   const [callDuration, setCallDuration] = useState("Tap to call back");
   const [read, setRead] = useState(true);
+  const [image, setImage] = useState<string | undefined>(undefined);
+  const [caption, setCaption] = useState("");
+  const [stickerId, setStickerId] = useState("love-heart");
+  const [warn, setWarn] = useState("");
 
   const submit = () => {
+    if (kind === "image" && !image) {
+      setWarn("⚠️ আগে গ্যালারি থেকে একটি ছবি বেছে নিন, তারপর যোগ করুন।");
+      return;
+    }
     const base: ChatMessage = { id: uid(), kind, dir, date, time, read: dir === "out" ? read : false };
     if (kind === "text") base.text = text || "…";
     if (kind === "emoji") base.text = emoji;
     if (kind === "voice") { base.duration = duration; base.seed = Math.floor(Math.random() * 60) + 2; }
     if (kind === "call") { base.callType = callType; base.callDuration = callDuration; }
+    if (kind === "image") { base.image = image; base.caption = caption || undefined; }
+    if (kind === "sticker") {
+      const s = findSticker(stickerId);
+      base.stickerId = stickerId;
+      base.stickerEmoji = s?.emoji;
+      base.stickerBg = s?.bg;
+      base.stickerLabel = s?.label;
+      base.text = s?.emoji;
+    }
     onAdd(base);
   };
 
@@ -172,7 +284,7 @@ export function AddMessageSheet({ onAdd, onClose }: { onAdd: (m: ChatMessage) =>
         </div>
 
         <div className="kind-grid">
-          {([["text", "💬 টেক্সট"], ["voice", "🎤 ভয়েস"], ["call", "📞 কল"], ["emoji", "😊 বড় ইমোজি"]] as [MsgKind, string][]).map(([k, label]) => (
+          {([["text", "💬 টেক্সট"], ["voice", "🎤 ভয়েস"], ["call", "📞 কল"], ["emoji", "😊 বড় ইমোজি"], ["image", "📷 ছবি"], ["sticker", "🎨 স্টিকার"]] as [MsgKind, string][]).map(([k, label]) => (
             <button key={k} type="button" className={kind === k ? "kind-on" : ""} onClick={() => setKind(k)}>{label}</button>
           ))}
         </div>
@@ -213,6 +325,39 @@ export function AddMessageSheet({ onAdd, onClose }: { onAdd: (m: ChatMessage) =>
             <input type="number" min={0} value={duration} onChange={(e) => setDuration(Number(e.target.value))} />
           </Field>
         )}
+        {kind === "image" && (
+          <>
+            <Field label="ছবি পাঠান">
+              <div className="photo-edit">
+                {image ? <img src={image} alt="ছবি" /> : <div className="photo-ph">🖼️ ছবি বেছে নিন</div>}
+                <div className="avatar-btns">
+                  <label className="btn-soft file-label">
+                    📷 গ্যালারি থেকে ছবি নিন
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) fileToPhotoURL(f, (url) => setImage(url));
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {image && <button type="button" className="btn-soft" onClick={() => setImage(undefined)}>ছবি সরান</button>}
+                </div>
+              </div>
+            </Field>
+            <Field label="ছবির নিচের লেখা (ঐচ্ছিক)">
+              <input type="text" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="ক্যাপশন লিখুন…" />
+            </Field>
+          </>
+        )}
+        {kind === "sticker" && (
+          <Field label="স্টিকার বেছে নিন">
+            <StickerPicker value={stickerId} onPick={setStickerId} />
+          </Field>
+        )}
         {kind === "call" && (
           <>
             <Field label="কলের ধরন">
@@ -239,7 +384,8 @@ export function AddMessageSheet({ onAdd, onClose }: { onAdd: (m: ChatMessage) =>
         )}
 
         <div className="sheet-actions">
-          <button type="button" className="btn-primary wide" onClick={submit}>➕ যোগ করুন</button>
+          {warn && <p className="warn-note" role="alert">{warn}</p>}
+          <button type="button" className="btn-primary wide" disabled={kind === "image" && !image} onClick={submit}>➕ যোগ করুন</button>
         </div>
       </div>
     </div>

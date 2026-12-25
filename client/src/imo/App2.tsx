@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage, Contact, StudioState } from "./types";
-import { seedState, todayISO, uid } from "./types";
+import { findSticker, seedState, todayISO, uid } from "./types";
 import ChatScreen from "./ChatScreen";
 import ContactList from "./ContactList";
 import { AddMessageSheet, ContactEditor, MessageEditor, fileToDataURL } from "./EditorPanel";
@@ -13,7 +13,10 @@ function loadState(): StudioState {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as StudioState;
-      if (parsed && Array.isArray(parsed.contacts)) return parsed;
+      if (parsed && Array.isArray(parsed.contacts)) {
+        if (parsed.theme === undefined) parsed.theme = "light";
+        return parsed;
+      }
     }
   } catch { /* ignore */ }
   return seedState();
@@ -178,10 +181,37 @@ export default function ImoStudio() {
     }
   };
 
+  const dark = state.theme === "dark";
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark-mode", dark);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#141414" : "#ffffff");
+  }, [dark]);
+  const toggleDark = () => {
+    setState((s) => ({ ...s, theme: s.theme === "dark" ? "light" : "dark" }));
+    setToast(dark ? "☀️ লাইট মোড চালু" : "🌙 ডার্ক মোড চালু");
+  };
+
+  const sendSticker = (stickerId: string) => {
+    if (!active) return;
+    const s = findSticker(stickerId);
+    if (!s) return;
+    const m: ChatMessage = {
+      id: uid(), kind: "sticker", dir: "out",
+      date: todayISO(),
+      time: new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toUpperCase(),
+      stickerId: s.id, stickerEmoji: s.emoji, stickerBg: s.bg, stickerLabel: s.label, text: s.emoji,
+      read: true,
+    };
+    patchContact(active.id, (c) => ({ ...c, messages: [...c.messages, m] }));
+    setScrollSignal((n) => n + 1);
+    setToast("🎨 স্টিকার পাঠানো হয়েছে");
+  };
+
   const editingMsg = active?.messages.find((x) => x.id === editingMsgId) || null;
 
   return (
-    <div className="studio-root">
+    <div className={`studio-root${dark ? " dark-mode" : ""}`}>
       {screen === "list" || !active ? (
         <ContactList
           contacts={state.contacts}
@@ -190,6 +220,8 @@ export default function ImoStudio() {
           onAdd={addContact}
           onEditMyProfile={() => setShowSettings(true)}
           onOpenSettings={() => setShowSettings(true)}
+          dark={dark}
+          onToggleDark={toggleDark}
         />
       ) : (
         <div className="chat-wrap">
@@ -205,7 +237,10 @@ export default function ImoStudio() {
             onEditMessage={(id) => { if (editMode) setEditingMsgId(id); }}
             editMode={editMode}
             onSendQuick={sendQuickEmoji}
+            onSendSticker={sendSticker}
             scrollSignal={scrollSignal}
+            dark={dark}
+            onToggleDark={toggleDark}
           />
           <div className="edit-toolbar">
             <button type="button" className={editMode ? "tool-on" : ""} onClick={() => { setEditMode((v) => !v); setToast(editMode ? "এডিট মোড বন্ধ" : "✏️ এডিট মোড চালু — যেকোনো মেসেজে ক্লিক করুন"); }}>
@@ -265,6 +300,10 @@ export default function ImoStudio() {
             <label className="fld"><span>নেট স্পিড</span>
               <input value={state.speed} onChange={(e) => setState((s) => ({ ...s, speed: e.target.value }))} placeholder="0.09" />
             </label>
+
+            <button type="button" className="btn-soft wide-btn" onClick={toggleDark}>
+              {dark ? "☀️ লাইট মোড চালু করুন" : "🌙 ডার্ক মোড চালু করুন"}
+            </button>
 
             <div className="settings-actions">
               <button type="button" className="btn-soft" onClick={installApp}>📱 ফোনে Install করুন</button>

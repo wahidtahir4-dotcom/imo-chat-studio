@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChatMessage, Contact } from "./types";
-import { fmtDatePill, fmtDur } from "./types";
+import { findSticker, fmtDatePill, fmtDur, STICKER_PACKS } from "./types";
 import { CallIcon, ContactAvatar, MyAvatar, Waveform } from "./bits";
 
 const QUICK = ["🎁", "💋", "🌹", "❤️", "😭", "😆", "💕"];
@@ -78,6 +78,31 @@ function Bubble({
         </div>
       </div>
     );
+  } else if (m.kind === "image") {
+    body = (
+      <div className={`bubble ${out ? "out" : ""} photo-bubble`}>
+        {m.image ? (
+          <img className="photo-img" src={m.image} alt={m.caption || "ছবি"} />
+        ) : (
+          <div className="photo-empty">🖼️ ছবি নেই</div>
+        )}
+        {m.caption && <div className="photo-cap">{m.caption}</div>}
+        {meta}
+      </div>
+    );
+  } else if (m.kind === "sticker") {
+    const st = findSticker(m.stickerId);
+    const emoji = m.stickerEmoji || st?.emoji || m.text || "😊";
+    const bg = m.stickerBg || st?.bg || "linear-gradient(145deg,#ffe29f,#ffa751)";
+    body = (
+      <div className="sticker-wrap">
+        <div className="sticker-card" style={{ background: bg }}>
+          <span className="sticker-emoji">{emoji}</span>
+          {(m.stickerLabel || st?.label) && <span className="sticker-label">{m.stickerLabel || st?.label}</span>}
+        </div>
+        <span className="time-pill">{m.time}</span>
+      </div>
+    );
   } else {
     body = (
       <div className="big-emoji-wrap">
@@ -93,7 +118,7 @@ function Bubble({
     <ContactAvatar src={contact.avatar} name={contact.name} verified={contact.verified} />
   );
 
-  if (m.kind === "emoji") {
+  if (m.kind === "emoji" || m.kind === "sticker") {
     return (
       <div
         className={`row ${out ? "out" : "in"} ${editing ? "msg-editing" : ""}`}
@@ -121,7 +146,8 @@ function Bubble({
 
 export default function ChatScreen({
   contact, myAvatar, myName, statusTime, battery, speed,
-  onBack, onEditContact, onEditMessage, editMode, onSendQuick, scrollSignal,
+  onBack, onEditContact, onEditMessage, editMode, onSendQuick, onSendSticker, scrollSignal,
+  dark, onToggleDark,
 }: {
   contact: Contact;
   myAvatar?: string;
@@ -134,11 +160,15 @@ export default function ChatScreen({
   onEditMessage: (id: string) => void;
   editMode: boolean;
   onSendQuick: (emoji: string) => void;
+  onSendSticker: (stickerId: string) => void;
   scrollSignal: number;
+  dark?: boolean;
+  onToggleDark?: () => void;
 }) {
   const chatRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const [showStickers, setShowStickers] = useState(false);
 
   useEffect(() => {
     const el = chatRef.current;
@@ -194,6 +224,11 @@ export default function ChatScreen({
         <button type="button" className="icon-btn h-icon" aria-label="Video call">
           <svg width="31" height="31" viewBox="0 0 24 24" fill="#00a2ff"><path d="M15 10.5l6-3.5v10l-6-3.5v-3zM3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" /></svg>
         </button>
+        {onToggleDark && (
+          <button type="button" className="icon-btn" aria-label="ডার্ক মোড" onClick={onToggleDark} title={dark ? "লাইট মোড" : "ডার্ক মোড"}>
+            <span style={{ fontSize: 20 }}>{dark ? "☀️" : "🌙"}</span>
+          </button>
+        )}
         <button type="button" className="icon-btn" aria-label="More options" onClick={onEditContact}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="#111"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg>
         </button>
@@ -240,6 +275,36 @@ export default function ChatScreen({
         ))}
       </div>
 
+      {showStickers && (
+        <div className="sticker-panel">
+          <div className="sticker-panel-head">
+            <strong>🎨 স্টিকার পাঠান</strong>
+            <button type="button" className="sheet-x" onClick={() => setShowStickers(false)} aria-label="বন্ধ">✕</button>
+          </div>
+          {STICKER_PACKS.map((pack) => (
+            <div key={pack.name} className="sticker-pack">
+              <div className="sticker-pack-name">{pack.name}</div>
+              <div className="sticker-grid">
+                {pack.items.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className="sticker-pick"
+                    style={{ background: s.bg }}
+                    onClick={() => { onSendSticker(s.id); setShowStickers(false); }}
+                    title={s.label}
+                  >
+                    <span>{s.emoji}</span>
+                    <small>{s.label}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <p className="hint">স্টিকারে ক্লিক করলেই ডান পাশে (আপনার পাঠানো) হিসেবে চ্যাটে যুক্ত হবে। ছবি পাঠাতে ➕ মেসেজ যোগ → 📷 ছবি ব্যবহার করুন।</p>
+        </div>
+      )}
+
       {/* input */}
       <div className="input-row">
         <div className="input-box">
@@ -250,7 +315,8 @@ export default function ChatScreen({
             placeholder="Message"
             aria-label="Message"
           />
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#222" strokeWidth="1.7"><rect x="3" y="5" width="18" height="15" rx="3" /><circle cx="9" cy="10" r="1.6" fill="#222" stroke="none" /><path d="M3 17l5-4 4 3.5L16 13l5 4" strokeLinejoin="round" /></svg>
+          <button type="button" className="mini-icon-btn" aria-label="স্টিকার পাঠান" onClick={() => setShowStickers((v) => !v)}>🎨</button>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="5" width="18" height="15" rx="3" /><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none" /><path d="M3 17l5-4 4 3.5L16 13l5 4" strokeLinejoin="round" /></svg>
           <button type="button" className="plus-btn" aria-label="More options">+</button>
         </div>
         <button type="button" className="mic-btn" aria-label="Voice message">

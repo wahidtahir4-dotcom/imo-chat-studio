@@ -4,7 +4,7 @@ import { lastMessagePreview } from "./types";
 import { ContactAvatar } from "./bits";
 
 export default function ContactList({
-  contacts, myName, onOpen, onAdd, onEditMyProfile, onOpenSettings,
+  contacts, myName, onOpen, onAdd, onEditMyProfile, onOpenSettings, dark, onToggleDark,
 }: {
   contacts: Contact[];
   myName: string;
@@ -12,6 +12,8 @@ export default function ContactList({
   onAdd: () => void;
   onEditMyProfile: () => void;
   onOpenSettings: () => void;
+  dark?: boolean;
+  onToggleDark?: () => void;
 }) {
   const [q, setQ] = useState("");
   const filtered = useMemo(
@@ -26,7 +28,14 @@ export default function ContactList({
           <h1>💬 Imo Chat Studio</h1>
           <p>{contacts.length} জন কন্ট্যাক্ট · নামে ক্লিক করলেই চ্যাট</p>
         </div>
-        <button type="button" className="icon-btn" onClick={onOpenSettings} aria-label="সেটিংস">⚙️</button>
+        <div className="head-btns">
+          {onToggleDark && (
+            <button type="button" className="icon-btn" onClick={onToggleDark} aria-label="ডার্ক মোড" title={dark ? "লাইট মোড" : "ডার্ক মোড"}>
+              <span style={{ fontSize: 20 }}>{dark ? "☀️" : "🌙"}</span>
+            </button>
+          )}
+          <button type="button" className="icon-btn" onClick={onOpenSettings} aria-label="সেটিংস">⚙️</button>
+        </div>
       </div>
 
       <div className="search-box">
