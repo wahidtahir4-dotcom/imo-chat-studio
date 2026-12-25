@@ -105,6 +105,7 @@ export interface Contact {
 export interface StudioState {
   version: number;
   theme?: ThemeMode;
+  editMode?: boolean;
   myName: string;
   myAvatar?: string;
   contacts: Contact[];
@@ -201,6 +202,7 @@ export function seedState(): StudioState {
   return {
     version: 2,
     theme: "light",
+    editMode: false,
     myName: "আমি",
     contacts,
     activeId: ummeda.id,

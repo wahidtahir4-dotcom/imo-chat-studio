@@ -4,7 +4,7 @@ import { lastMessagePreview } from "./types";
 import { ContactAvatar } from "./bits";
 
 export default function ContactList({
-  contacts, myName, onOpen, onAdd, onEditMyProfile, onOpenSettings, dark, onToggleDark,
+  contacts, myName, onOpen, onAdd, onEditMyProfile, onOpenSettings, dark, onToggleDark, editMode,
 }: {
   contacts: Contact[];
   myName: string;
@@ -14,6 +14,7 @@ export default function ContactList({
   onOpenSettings: () => void;
   dark?: boolean;
   onToggleDark?: () => void;
+  editMode?: boolean;
 }) {
   const [q, setQ] = useState("");
   const filtered = useMemo(
@@ -71,11 +72,13 @@ export default function ContactList({
           );
         })}
         {filtered.length === 0 && (
-          <div className="empty-chat">কোনো কন্ট্যাক্ট মিলছে না।<br />➕ বাটনে নতুন জন যোগ করুন।</div>
+          <div className="empty-chat">কোনো কন্ট্যাক্ট মিলছে না।{editMode && (<><br />➕ বাটনে নতুন জন যোগ করুন।</>)}</div>
         )}
       </div>
 
-      <button type="button" className="fab" onClick={onAdd} aria-label="নতুন কন্ট্যাক্ট যোগ">＋</button>
+      {editMode && (
+        <button type="button" className="fab" onClick={onAdd} aria-label="নতুন কন্ট্যাক্ট যোগ">＋</button>
+      )}
     </div>
   );
 }

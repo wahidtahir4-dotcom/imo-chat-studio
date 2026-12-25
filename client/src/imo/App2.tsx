@@ -15,6 +15,7 @@ function loadState(): StudioState {
       const parsed = JSON.parse(raw) as StudioState;
       if (parsed && Array.isArray(parsed.contacts)) {
         if (parsed.theme === undefined) parsed.theme = "light";
+        if (parsed.editMode === undefined) parsed.editMode = false;
         return parsed;
       }
     }
@@ -25,7 +26,6 @@ function loadState(): StudioState {
 export default function ImoStudio() {
   const [state, setState] = useState<StudioState>(() => loadState());
   const [screen, setScreen] = useState<"list" | "chat">("list");
-  const [editMode, setEditMode] = useState(false);
   const [editingMsgId, setEditingMsgId] = useState<string | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [editingContact, setEditingContact] = useState(false);
@@ -34,6 +34,12 @@ export default function ImoStudio() {
   const [toast, setToast] = useState<string | null>(null);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const myFileRef = useRef<HTMLInputElement>(null);
+  const editMode = state.editMode ?? false;
+  const setEditMode = (on: boolean) => {
+    setState((s) => ({ ...s, editMode: on }));
+    if (!on) setEditingMsgId(null);
+    setToast(on ? "✏️ এডিট মোড চালু — যেকোনো মেসেজে ক্লিক করুন" : "👁️ এডিট মোড বন্ধ — সাধারণ ভিউ");
+  };
 
   // auto-save
   useEffect(() => {
@@ -64,7 +70,6 @@ export default function ImoStudio() {
   const openChat = (id: string) => {
     setState((s) => ({ ...s, activeId: id }));
     setScreen("chat");
-    setEditMode(false);
   };
 
   const addContact = () => {
@@ -222,6 +227,7 @@ export default function ImoStudio() {
           onOpenSettings={() => setShowSettings(true)}
           dark={dark}
           onToggleDark={toggleDark}
+          editMode={editMode}
         />
       ) : (
         <div className="chat-wrap">
@@ -241,14 +247,9 @@ export default function ImoStudio() {
             scrollSignal={scrollSignal}
             dark={dark}
             onToggleDark={toggleDark}
+            onToggleEditMode={() => setEditMode(!editMode)}
+            onAddMessage={() => setShowAdd(true)}
           />
-          <div className="edit-toolbar">
-            <button type="button" className={editMode ? "tool-on" : ""} onClick={() => { setEditMode((v) => !v); setToast(editMode ? "এডিট মোড বন্ধ" : "✏️ এডিট মোড চালু — যেকোনো মেসেজে ক্লিক করুন"); }}>
-              ✏️ {editMode ? "এডিট বন্ধ" : "এডিট মোড"}
-            </button>
-            <button type="button" onClick={() => setShowAdd(true)}>➕ মেসেজ যোগ</button>
-            <button type="button" onClick={() => setEditingContact(true)}>👤 নাম/ছবি</button>
-          </div>
         </div>
       )}
 
@@ -304,6 +305,18 @@ export default function ImoStudio() {
             <button type="button" className="btn-soft wide-btn" onClick={toggleDark}>
               {dark ? "☀️ লাইট মোড চালু করুন" : "🌙 ডার্ক মোড চালু করুন"}
             </button>
+
+            <button
+              type="button"
+              className="btn-soft wide-btn"
+              aria-pressed={editMode}
+              onClick={() => setEditMode(!editMode)}
+            >
+              {editMode ? "✏️ এডিট মোড চালু আছে — বন্ধ করুন" : "✏️ এডিট মোড চালু করুন"}
+            </button>
+            <p className="hint" style={{ marginTop: -6, marginBottom: 12 }}>
+              এডিট মোড চালু থাকলেই চ্যাটে মেসেজে ক্লিক করে এডিট, ➕ মেসেজ যোগ, নাম/ছবি বদলানো যাবে। বন্ধ থাকলে অ্যাপটি হুবহু আসল Imo-এর মতো দেখাবে।
+            </p>
 
             <div className="settings-actions">
               <button type="button" className="btn-soft" onClick={installApp}>📱 ফোনে Install করুন</button>

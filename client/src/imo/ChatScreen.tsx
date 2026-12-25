@@ -123,7 +123,7 @@ function Bubble({
       <div
         className={`row ${out ? "out" : "in"} ${editing ? "msg-editing" : ""}`}
         onClick={() => onEdit(m.id)}
-        title="ক্লিক করলে এডিট হবে"
+        title={editing ? "ক্লিক করলে এডিট হবে" : undefined}
       >
         {body}
       </div>
@@ -134,7 +134,7 @@ function Bubble({
     <div
       className={`row ${out ? "out" : "in"} ${editing ? "msg-editing" : ""}`}
       onClick={() => onEdit(m.id)}
-      title="ক্লিক করলে এডিট হবে"
+      title={editing ? "ক্লিক করলে এডিট হবে" : undefined}
     >
       {!out && avatarEl}
       {body}
@@ -147,7 +147,7 @@ function Bubble({
 export default function ChatScreen({
   contact, myAvatar, myName, statusTime, battery, speed,
   onBack, onEditContact, onEditMessage, editMode, onSendQuick, onSendSticker, scrollSignal,
-  dark, onToggleDark,
+  dark, onToggleDark, onToggleEditMode, onAddMessage,
 }: {
   contact: Contact;
   myAvatar?: string;
@@ -164,15 +164,19 @@ export default function ChatScreen({
   scrollSignal: number;
   dark?: boolean;
   onToggleDark?: () => void;
+  onToggleEditMode?: () => void;
+  onAddMessage?: () => void;
 }) {
   const chatRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [showStickers, setShowStickers] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const el = chatRef.current;
     if (el) el.scrollTop = el.scrollHeight;
+    setMenuOpen(false);
   }, [contact.id]);
 
   useEffect(() => {
@@ -212,7 +216,7 @@ export default function ChatScreen({
         <button type="button" className="icon-btn" aria-label="Back" onClick={onBack}>
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5" /><path d="M11 5l-7 7 7 7" /></svg>
         </button>
-        <button type="button" className="name-btn" onClick={onEditContact} title="নাম/ছবি এডিট করুন">
+        <button type="button" className="name-btn" onClick={editMode ? onEditContact : undefined} title={editMode ? "নাম/ছবি এডিট করুন" : contact.name}>
           <div className="name">
             <h1>{contact.name}</h1>
             <p>{contact.statusText}</p>
@@ -229,9 +233,32 @@ export default function ChatScreen({
             <span style={{ fontSize: 20 }}>{dark ? "☀️" : "🌙"}</span>
           </button>
         )}
-        <button type="button" className="icon-btn" aria-label="More options" onClick={onEditContact}>
+        <button type="button" className="icon-btn" aria-label="More options" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="#111"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg>
         </button>
+        {menuOpen && (
+          <>
+            <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />
+            <div className="more-menu" role="menu">
+              <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onToggleEditMode?.(); }}>
+                {editMode ? "✏️ এডিট মোড বন্ধ করুন" : "✏️ এডিট মোড চালু করুন"}
+              </button>
+              {editMode && onAddMessage && (
+                <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onAddMessage(); }}>
+                  ➕ মেসেজ যোগ করুন
+                </button>
+              )}
+              {editMode && (
+                <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onEditContact(); }}>
+                  👤 নাম/ছবি এডিট করুন
+                </button>
+              )}
+              <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onToggleDark?.(); }}>
+                {dark ? "☀️ লাইট মোড" : "🌙 ডার্ক মোড"}
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
       {/* chat */}
@@ -255,7 +282,7 @@ export default function ChatScreen({
           </div>
         ))}
         {contact.messages.length === 0 && (
-          <div className="empty-chat">এই চ্যাটে এখনো কোনো মেসেজ নেই।<br />✏️ এডিট মোডে গিয়ে মেসেজ যোগ করুন।</div>
+          <div className="empty-chat">এই চ্যাটে এখনো কোনো মেসেজ নেই।{editMode && (<><br />✏️ এডিট মোডে গিয়ে মেসেজ যোগ করুন।</>)}</div>
         )}
       </div>
 
@@ -301,7 +328,7 @@ export default function ChatScreen({
               </div>
             </div>
           ))}
-          <p className="hint">স্টিকারে ক্লিক করলেই ডান পাশে (আপনার পাঠানো) হিসেবে চ্যাটে যুক্ত হবে। ছবি পাঠাতে ➕ মেসেজ যোগ → 📷 ছবি ব্যবহার করুন।</p>
+          <p className="hint">স্টিকারে ক্লিক করলেই ডান পাশে (আপনার পাঠানো) হিসেবে চ্যাটে যুক্ত হবে।{editMode ? " ছবি পাঠাতে ➕ মেসেজ যোগ → 📷 ছবি ব্যবহার করুন।" : ""}</p>
         </div>
       )}
 
@@ -317,7 +344,7 @@ export default function ChatScreen({
           />
           <button type="button" className="mini-icon-btn" aria-label="স্টিকার পাঠান" onClick={() => setShowStickers((v) => !v)}>🎨</button>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="5" width="18" height="15" rx="3" /><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none" /><path d="M3 17l5-4 4 3.5L16 13l5 4" strokeLinejoin="round" /></svg>
-          <button type="button" className="plus-btn" aria-label="More options">+</button>
+          <button type="button" className="plus-btn" aria-label={editMode ? "মেসেজ যোগ করুন" : "More options"} onClick={editMode ? onAddMessage : undefined}>+</button>
         </div>
         <button type="button" className="mic-btn" aria-label="Voice message">
           <svg width="27" height="27" viewBox="0 0 24 24" fill="#fff"><rect x="9" y="2.5" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0h-2a4.5 4.5 0 0 1-9 0h-2zM11 17.5h2V21h-2z" /></svg>

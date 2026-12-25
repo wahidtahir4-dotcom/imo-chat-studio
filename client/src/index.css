@@ -459,3 +459,15 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 .warn-note{ background:#fef3c7; color:#92400e; border:1px solid #fcd34d; border-radius:12px; padding:10px 12px; font-size:14px; margin:0 0 10px; }
 .btn-primary:disabled{ opacity:.45; cursor:not-allowed; }
 .dark-mode .warn-note{ background:#3a2f14; color:#fcd34d; border-color:#7a5c14; }
+
+/* ---- More-options dropdown menu (edit controls hidden by default) ---- */
+.header{ position:relative; }
+.menu-backdrop{ position:fixed; inset:0; z-index:30; }
+.more-menu{ position:absolute; top:calc(100% + 4px); right:8px; z-index:31; min-width:228px; background:#fff; border-radius:14px; box-shadow:0 12px 32px rgba(0,0,0,.22); padding:6px; display:flex; flex-direction:column; }
+.more-menu button{ border:none; background:none; text-align:left; font-size:15px; color:#111; padding:12px 12px; border-radius:10px; cursor:pointer; }
+.more-menu button:hover{ background:#f1f5f9; }
+.more-menu button:active{ background:#e2e8f0; }
+.dark-mode .more-menu{ background:#2b2b2b; box-shadow:0 12px 32px rgba(0,0,0,.6); }
+.dark-mode .more-menu button{ color:#eee; }
+.dark-mode .more-menu button:hover{ background:#3a3a3a; }
+.dark-mode .more-menu button:active{ background:#454545; }
