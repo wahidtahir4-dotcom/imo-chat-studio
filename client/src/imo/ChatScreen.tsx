@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChatMessage, Contact } from "./types";
-import { findSticker, fmtDatePill, fmtDur, STICKER_PACKS } from "./types";
+import { findSticker, fmtDatePill, fmtDur, sortMessages, STICKER_PACKS } from "./types";
 import { CallIcon, ContactAvatar, MyAvatar, Waveform } from "./bits";
 
 const QUICK = ["🎁", "💋", "🌹", "❤️", "😭", "😆", "💕"];
@@ -186,9 +186,10 @@ export default function ChatScreen({
 
   const handlePlay = (id: string) => setPlayingId((p) => (p === id ? null : id));
 
-  // group messages by date
+  // group messages by date (chronological order)
+  const sortedMessages = sortMessages(contact.messages);
   const groups: { date: string; items: ChatMessage[] }[] = [];
-  for (const msg of contact.messages) {
+  for (const msg of sortedMessages) {
     const g = groups.find((x) => x.date === msg.date);
     if (g) g.items.push(msg);
     else groups.push({ date: msg.date, items: [msg] });

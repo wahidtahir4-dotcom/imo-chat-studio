@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage, Contact, StudioState } from "./types";
-import { findSticker, seedState, todayISO, uid } from "./types";
+import { findSticker, seedState, sortMessages, todayISO, uid } from "./types";
 import ChatScreen from "./ChatScreen";
 import ContactList from "./ContactList";
 import { AddMessageSheet, ContactEditor, MessageEditor, fileToDataURL } from "./EditorPanel";
@@ -106,20 +106,20 @@ export default function ImoStudio() {
 
   const addMessage = (m: ChatMessage) => {
     if (!active) return;
-    patchContact(active.id, (c) => ({ ...c, messages: [...c.messages, m] }));
+    patchContact(active.id, (c) => ({ ...c, messages: sortMessages([...c.messages, m]) }));
     setShowAdd(false);
     setScrollSignal((n) => n + 1);
-    setToast("✅ মেসেজ যোগ হয়েছে");
+    setToast(`✅ মেসেজ যোগ হয়েছে — ${m.date} ${m.time}`);
   };
 
   const saveMessage = (m: ChatMessage) => {
     if (!active) return;
     patchContact(active.id, (c) => ({
       ...c,
-      messages: c.messages.map((x) => (x.id === m.id ? m : x)),
+      messages: sortMessages(c.messages.map((x) => (x.id === m.id ? m : x))),
     }));
     setEditingMsgId(null);
-    setToast("✅ সেভ হয়েছে");
+    setToast(`✅ সেভ হয়েছে — ${m.date} ${m.time} জায়গায় বসানো হয়েছে`);
   };
 
   const deleteMessage = (id: string) => {

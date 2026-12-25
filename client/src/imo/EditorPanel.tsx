@@ -124,6 +124,7 @@ export function MessageEditor({
             <input type="text" value={draft.time} onChange={(e) => set({ time: e.target.value })} placeholder="10:10 PM" />
           </Field>
         </div>
+        <p className="hint" style={{ marginTop: -4 }}>💾 সেভ করলে মেসেজটি নিজে থেকে ঠিক এই তারিখ ও সময়ের জায়গায় গিয়ে বসবে।</p>
 
         {draft.kind === "text" && (
           <Field label="মেসেজের লেখা">
@@ -302,6 +303,7 @@ export function AddMessageSheet({ onAdd, onClose }: { onAdd: (m: ChatMessage) =>
             <input type="text" value={time} onChange={(e) => setTime(e.target.value)} placeholder="10:10 PM" />
           </Field>
         </div>
+        <p className="hint" style={{ marginTop: -4 }}>💾 যোগ করলে মেসেজটি নিজে থেকে ঠিক এই তারিখ ও সময়ের জায়গায় গিয়ে বসবে।</p>
 
         {kind === "text" && (
           <Field label="মেসেজের লেখা">

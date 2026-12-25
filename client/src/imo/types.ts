@@ -240,6 +240,33 @@ export function nowTime(): string {
   return `${h}:${String(d.getMinutes()).padStart(2, "0")} ${ap}`;
 }
 
+/** Parse a message time like "10:10 PM" into minutes of day (0-1439). Unparseable -> 0. */
+export function timeToMinutes(t?: string): number {
+  if (!t) return 0;
+  const m = t.trim().toUpperCase().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/);
+  if (!m) return 0;
+  let h = Number(m[1]) % 24;
+  const min = Number(m[2]);
+  if (m[3] === "PM" && h < 12) h += 12;
+  if (m[3] === "AM" && h === 12) h = 0;
+  return h * 60 + min;
+}
+
+/**
+ * Sort messages chronologically by date (ISO yyyy-mm-dd), then by time of day.
+ * Stable: messages with equal date+time keep their existing relative order.
+ */
+export function sortMessages<T extends { date: string; time: string }>(list: T[]): T[] {
+  return list
+    .map((msg, i) => ({ msg, i }))
+    .sort((a, b) => {
+      if (a.msg.date !== b.msg.date) return a.msg.date < b.msg.date ? -1 : 1;
+      const dt = timeToMinutes(a.msg.time) - timeToMinutes(b.msg.time);
+      return dt !== 0 ? dt : a.i - b.i;
+    })
+    .map((x) => x.msg);
+}
+
 export function lastMessagePreview(c: Contact): string {
   const last = c.messages[c.messages.length - 1];
   if (!last) return "এখনো মেসেজ নেই — যোগ করুন";
