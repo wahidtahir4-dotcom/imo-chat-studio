@@ -145,16 +145,13 @@ function Bubble({
 }
 
 export default function ChatScreen({
-  contact, myAvatar, myName, statusTime, battery, speed,
+  contact, myAvatar, myName,
   onBack, onEditContact, onEditMessage, editMode, onSendQuick, onSendSticker, scrollSignal,
   dark, onToggleDark, onToggleEditMode, onAddMessage,
 }: {
   contact: Contact;
   myAvatar?: string;
   myName: string;
-  statusTime: string;
-  battery: string;
-  speed: string;
   onBack: () => void;
   onEditContact: () => void;
   onEditMessage: (id: string) => void;
@@ -197,21 +194,6 @@ export default function ChatScreen({
 
   return (
     <div className="phone-screen">
-      {/* status bar */}
-      <div className="statusbar">
-        <div className="left">
-          <span>{statusTime}</span>
-          <svg width="17" height="12" viewBox="0 0 24 16" fill="#111"><rect x="1" y="3" width="15" height="10" rx="2" /><path d="M16 8 L23 3 V13 Z" /></svg>
-        </div>
-        <div className="right">
-          <div className="speed"><span>{speed}</span><span>KB/s</span></div>
-          <svg width="16" height="12" viewBox="0 0 18 12" fill="#333"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0.5" width="3" height="11.5" rx="1" opacity=".35" /></svg>
-          <svg width="16" height="12" viewBox="0 0 18 12" fill="#333"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0.5" width="3" height="11.5" rx="1" opacity=".35" /></svg>
-          <svg width="17" height="12" viewBox="0 0 24 18" fill="none" stroke="#333" strokeWidth="2.4" strokeLinecap="round"><path d="M2 6.5a15 15 0 0 1 20 0" /><path d="M5.5 10.5a10 10 0 0 1 13 0" /><circle cx="12" cy="15" r="1.6" fill="#333" stroke="none" /></svg>
-          <div className="battery">{battery}</div>
-        </div>
-      </div>
-
       {/* header */}
       <div className="header">
         <button type="button" className="icon-btn" aria-label="Back" onClick={onBack}>
@@ -350,13 +332,6 @@ export default function ChatScreen({
         <button type="button" className="mic-btn" aria-label="Voice message">
           <svg width="27" height="27" viewBox="0 0 24 24" fill="#fff"><rect x="9" y="2.5" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0h-2a4.5 4.5 0 0 1-9 0h-2zM11 17.5h2V21h-2z" /></svg>
         </button>
-      </div>
-
-      {/* android nav */}
-      <div className="navbar">
-        <div className="nav-sq" />
-        <div className="nav-circ" />
-        <div className="nav-tri" />
       </div>
     </div>
   );

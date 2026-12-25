@@ -110,9 +110,6 @@ export interface StudioState {
   myAvatar?: string;
   contacts: Contact[];
   activeId: string;
-  statusTime: string;
-  battery: string;
-  speed: string;
 }
 
 export const uid = () =>
@@ -206,9 +203,6 @@ export function seedState(): StudioState {
     myName: "আমি",
     contacts,
     activeId: ummeda.id,
-    statusTime: "7:36",
-    battery: "16",
-    speed: "0.09",
   };
 }
 

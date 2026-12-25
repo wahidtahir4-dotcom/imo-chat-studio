@@ -230,9 +230,6 @@ export default function ImoStudio() {
           contacts={state.contacts}
           myName={state.myName}
           myAvatar={state.myAvatar}
-          statusTime={state.statusTime}
-          battery={state.battery}
-          speed={state.speed}
           onOpen={openChat}
           onAdd={addContact}
           onOpenSettings={() => setShowSettings(true)}
@@ -246,9 +243,6 @@ export default function ImoStudio() {
             contact={active}
             myAvatar={state.myAvatar}
             myName={state.myName}
-            statusTime={state.statusTime}
-            battery={state.battery}
-            speed={state.speed}
             onBack={() => setScreen("list")}
             onEditContact={() => setEditingContact(true)}
             onEditMessage={(id) => { if (editMode) setEditingMsgId(id); }}
@@ -300,17 +294,6 @@ export default function ImoStudio() {
 
             <label className="fld"><span>আমার নাম (ডান পাশের বাবলে দেখাবে)</span>
               <input value={state.myName} onChange={(e) => setState((s) => ({ ...s, myName: e.target.value }))} />
-            </label>
-            <div className="grid2">
-              <label className="fld"><span>স্ট্যাটাস বারে সময়</span>
-                <input value={state.statusTime} onChange={(e) => setState((s) => ({ ...s, statusTime: e.target.value }))} placeholder="7:36" />
-              </label>
-              <label className="fld"><span>ব্যাটারি %</span>
-                <input value={state.battery} onChange={(e) => setState((s) => ({ ...s, battery: e.target.value }))} placeholder="16" />
-              </label>
-            </div>
-            <label className="fld"><span>নেট স্পিড</span>
-              <input value={state.speed} onChange={(e) => setState((s) => ({ ...s, speed: e.target.value }))} placeholder="0.09" />
             </label>
 
             <button type="button" className="btn-soft wide-btn" onClick={toggleDark}>

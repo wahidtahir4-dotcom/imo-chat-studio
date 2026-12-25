@@ -199,15 +199,7 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 .chat-wrap{ position:relative; width:100%; margin:0 auto; }
 @media (min-width:520px){ .chat-wrap{ width:auto; } }
 
-.statusbar{ height:30px; flex:0 0 30px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:2px 14px 0 16px; font-size:13px; font-weight:600; color:#111; }
-.statusbar .left{ display:flex; align-items:center; gap:6px; }
-.statusbar .right{ display:flex; align-items:center; gap:5px; }
-.speed{ font-size:8px; line-height:1.05; text-align:center; font-weight:600; color:#333; }
-.speed span{ display:block; }
-.battery{ border:1.5px solid #d33; color:#d33; font-size:9px; font-weight:700; border-radius:4px; padding:0 3px; line-height:14px; position:relative; background:#fff; }
-.battery::after{ content:''; position:absolute; right:-5px; top:3px; width:3px; height:8px; background:#d33; border-radius:0 2px 2px 0; }
-
-.header{ flex:0 0 62px; background:#fff; display:flex; align-items:center; gap:8px; padding:4px 10px 6px 12px; border-bottom:1px solid #eee; z-index:5; }
+.header{ flex:0 0 62px; background:#fff; display:flex; align-items:center; gap:8px; padding:calc(4px + env(safe-area-inset-top,0px)) 10px 6px 12px; border-bottom:1px solid #eee; z-index:5; }
 .icon-btn{ background:none; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#111; padding:6px; min-width:40px; min-height:40px; font-size:20px; }
 .name-btn{ flex:1; min-width:0; background:none; border:none; cursor:pointer; text-align:left; padding:4px 2px; }
 .header .name h1{ font-size:clamp(16px,4.6vw,19px); font-weight:600; color:#111; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; }
@@ -273,12 +265,6 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 .input-box input::placeholder{ color:#b3b3b3; }
 .plus-btn{ width:34px; height:34px; border-radius:50%; border:2.5px solid #222; background:none; cursor:pointer; color:#222; font-size:22px; line-height:1; display:flex; align-items:center; justify-content:center; flex:0 0 34px; }
 .mic-btn{ width:clamp(50px,14vw,58px); height:clamp(50px,14vw,58px); border-radius:50%; border:none; cursor:pointer; flex:0 0 clamp(50px,14vw,58px); background:linear-gradient(145deg,#1eb0ff,#0090e8); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,150,240,.45); flex-shrink:0; }
-
-.navbar{ flex:0 0 auto; min-height:46px; padding-bottom:env(safe-area-inset-bottom,0px); background:#f4f4f4; display:flex; align-items:center; justify-content:space-around; border-top:1px solid #e2e2e2; }
-.nav-sq{ width:20px; height:20px; border-radius:4px; background:#9a9a9a; }
-.nav-circ{ width:26px; height:26px; border-radius:50%; border:3px solid #9a9a9a; display:flex; align-items:center; justify-content:center; }
-.nav-circ::after{ content:''; width:9px; height:9px; border-radius:50%; background:#9a9a9a; }
-.nav-tri{ width:0; height:0; border-left:9px solid transparent; border-right:9px solid transparent; border-bottom:16px solid #9a9a9a; transform:rotate(90deg); }
 
 /* edit toolbar */
 .edit-toolbar{ position:absolute; left:50%; transform:translateX(-50%); bottom:calc(196px + env(safe-area-inset-bottom,0px)); display:flex; gap:8px; z-index:7; background:rgba(255,255,255,.96); border-radius:999px; padding:6px; box-shadow:0 8px 24px rgba(0,0,0,.22); }
@@ -348,7 +334,6 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
   .edit-toolbar{ bottom:calc(252px + env(safe-area-inset-bottom,0px)); max-width:94vw; overflow-x:auto; }
 }
 @media (max-width:380px){
-  .statusbar{ font-size:12px; }
   .header{ flex-basis:56px; gap:4px; }
   .icon-btn{ min-width:36px; min-height:36px; padding:4px; }
   .date-pill{ font-size:12.5px; padding:3px 13px; }
@@ -366,7 +351,6 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 }
 @media (max-height:480px) and (orientation:landscape){
   .phone-screen, .list-screen{ height:100vh; height:100dvh; border:none; border-radius:0; }
-  .statusbar{ display:none; } .navbar{ display:none; }
 }
 
 /* ============ Dark mode + Photo/Sticker (v2) ============ */
@@ -403,8 +387,7 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 /* ---- DARK MODE ---- */
 .dark-mode{ background:#0b1220; }
 .dark-mode .phone-screen, .dark-mode .list-screen{ background:#1a1a1a; }
-.dark-mode .statusbar, .dark-mode .header, .dark-mode .list-head{ background:#222; color:#eee; border-bottom-color:#333; }
-.dark-mode .statusbar{ color:#eee; }
+.dark-mode .header, .dark-mode .list-head{ background:#222; color:#eee; border-bottom-color:#333; }
 .dark-mode .header .name h1, .dark-mode .list-head h1{ color:#f2f2f2; }
 .dark-mode .header .name p, .dark-mode .list-head p{ color:#9a9a9a; }
 .dark-mode .icon-btn{ color:#eee; }
@@ -430,7 +413,6 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 .dark-mode .input-box input::placeholder{ color:#888; }
 .dark-mode .input-box svg, .dark-mode .plus-btn{ color:#ddd; border-color:#ddd; }
 .dark-mode .mini-icon-btn{ filter:none; }
-.dark-mode .navbar{ background:#222; border-top-color:#333; }
 .dark-mode .scroll-down{ background:#2b2b2b; color:#eee; }
 .dark-mode .search-box, .dark-mode .my-row, .dark-mode .contact-row{ background:#262626; }
 .dark-mode .search-box input{ color:#eee; }
@@ -507,16 +489,12 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 .dark-mode .imo-bottombar{ border-top-color:#333; }
 .dark-mode .imo-search{ background:#2b2b2b; }
 .imo-home{ width:min(430px,100vw); }
-.dark-mode .statusbar svg{ fill:#ddd; stroke:#ddd; }
-.dark-mode .statusbar .speed{ color:#ccc; }
 .install-btn{ border:none; cursor:pointer; background:linear-gradient(145deg,#1eb0ff,#0090e8); color:#fff; font-size:14px; font-weight:700; padding:10px 16px; border-radius:999px; box-shadow:0 4px 12px rgba(0,150,240,.4); white-space:nowrap; }
 .install-btn:active{ transform:scale(.97); }
 
-/* Installed app (standalone): the real phone already shows its own
-   status bar and navigation bar, so hide our fake ones there.
-   In the browser they stay visible for screenshots. */
-body.pwa-standalone .statusbar,
-body.pwa-standalone .navbar{ display:none !important; }
+/* Installed app (standalone): no fake status/navigation bars are rendered;
+   only the phone's real system bars show. Keep safe-area padding so the
+   app header does not sit under the real status bar. */
 body.pwa-standalone .header{ padding-top:calc(6px + env(safe-area-inset-top,0px)); }
 body.pwa-standalone .imo-tabs{ padding-top:calc(10px + env(safe-area-inset-top,0px)); }
 body.pwa-standalone .phone-screen,
@@ -526,7 +504,6 @@ body.pwa-standalone .list-screen{ border:none; border-radius:0; box-shadow:none;
   body.pwa-standalone .list-screen{ height:100vh; height:100dvh; }
 }
 @media (display-mode: standalone){
-  .statusbar, .navbar{ display:none !important; }
   .header{ padding-top:calc(6px + env(safe-area-inset-top,0px)); }
   .imo-tabs{ padding-top:calc(10px + env(safe-area-inset-top,0px)); }
   .phone-screen, .list-screen{ border:none; border-radius:0; box-shadow:none; }

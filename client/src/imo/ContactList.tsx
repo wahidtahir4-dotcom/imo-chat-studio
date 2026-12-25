@@ -33,15 +33,12 @@ function PhoneGlyph({ size = 26, color = "#00a2ff" }: { size?: number; color?: s
 }
 
 export default function ContactList({
-  contacts, myName, myAvatar, statusTime, battery, speed,
+  contacts, myName, myAvatar,
   onOpen, onAdd, onOpenSettings, editMode, onInstall, canInstall,
 }: {
   contacts: Contact[];
   myName: string;
   myAvatar?: string;
-  statusTime: string;
-  battery: string;
-  speed: string;
   onOpen: (id: string) => void;
   onAdd: () => void;
   onOpenSettings: () => void;
@@ -73,21 +70,6 @@ export default function ContactList({
 
   return (
     <div className="list-screen imo-home">
-      {/* fake phone status bar */}
-      <div className="statusbar">
-        <div className="left">
-          <span>{statusTime}</span>
-          <svg width="17" height="12" viewBox="0 0 24 16" fill="#111"><rect x="1" y="3" width="15" height="10" rx="2" /><path d="M16 8 L23 3 V13 Z" /></svg>
-        </div>
-        <div className="right">
-          <div className="speed"><span>{speed}</span><span>KB/s</span></div>
-          <svg width="16" height="12" viewBox="0 0 18 12" fill="#333"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0.5" width="3" height="11.5" rx="1" opacity=".35" /></svg>
-          <svg width="16" height="12" viewBox="0 0 18 12" fill="#333"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0.5" width="3" height="11.5" rx="1" opacity=".35" /></svg>
-          <svg width="17" height="12" viewBox="0 0 24 18" fill="none" stroke="#333" strokeWidth="2.4" strokeLinecap="round"><path d="M2 6.5a15 15 0 0 1 20 0" /><path d="M5.5 10.5a10 10 0 0 1 13 0" /><circle cx="12" cy="15" r="1.6" fill="#333" stroke="none" /></svg>
-          <div className="battery">{battery}</div>
-        </div>
-      </div>
-
       {/* Imo tab bar */}
       <div className="imo-tabs">
         <button
