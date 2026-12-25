@@ -511,3 +511,23 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 .dark-mode .statusbar .speed{ color:#ccc; }
 .install-btn{ border:none; cursor:pointer; background:linear-gradient(145deg,#1eb0ff,#0090e8); color:#fff; font-size:14px; font-weight:700; padding:10px 16px; border-radius:999px; box-shadow:0 4px 12px rgba(0,150,240,.4); white-space:nowrap; }
 .install-btn:active{ transform:scale(.97); }
+
+/* Installed app (standalone): the real phone already shows its own
+   status bar and navigation bar, so hide our fake ones there.
+   In the browser they stay visible for screenshots. */
+body.pwa-standalone .statusbar,
+body.pwa-standalone .navbar{ display:none !important; }
+body.pwa-standalone .header{ padding-top:calc(6px + env(safe-area-inset-top,0px)); }
+body.pwa-standalone .imo-tabs{ padding-top:calc(10px + env(safe-area-inset-top,0px)); }
+body.pwa-standalone .phone-screen,
+body.pwa-standalone .list-screen{ border:none; border-radius:0; box-shadow:none; }
+@media (min-width:520px){
+  body.pwa-standalone .phone-screen,
+  body.pwa-standalone .list-screen{ height:100vh; height:100dvh; }
+}
+@media (display-mode: standalone){
+  .statusbar, .navbar{ display:none !important; }
+  .header{ padding-top:calc(6px + env(safe-area-inset-top,0px)); }
+  .imo-tabs{ padding-top:calc(10px + env(safe-area-inset-top,0px)); }
+  .phone-screen, .list-screen{ border:none; border-radius:0; box-shadow:none; }
+}

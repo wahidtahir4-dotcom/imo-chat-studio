@@ -53,6 +53,14 @@ export default function ImoStudio() {
     return () => window.removeEventListener("beforeinstallprompt", h);
   }, []);
 
+  // installed-app (standalone) detection: hide the fake phone bars there
+  useEffect(() => {
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as any).standalone === true;
+    document.body.classList.toggle("pwa-standalone", standalone);
+  }, []);
+
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 2200);
