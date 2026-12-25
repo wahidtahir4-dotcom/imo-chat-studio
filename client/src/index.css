@@ -471,3 +471,41 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 .dark-mode .more-menu button{ color:#eee; }
 .dark-mode .more-menu button:hover{ background:#3a3a3a; }
 .dark-mode .more-menu button:active{ background:#454545; }
+
+/* ---- Imo first page (home / chat list) ---- */
+.imo-home{ background:#fff; }
+.imo-tabs{ flex:0 0 auto; display:flex; align-items:flex-end; padding:8px 14px 0; background:#fff; position:relative; }
+.imo-my-avatar{ position:relative; border:none; background:none; cursor:pointer; padding:0; margin-right:6px; line-height:0; }
+.imo-my-avatar .avatar{ width:44px; height:44px; flex-basis:44px; }
+.online-dot{ position:absolute; right:1px; bottom:1px; width:12px; height:12px; border-radius:50%; background:#2ecc71; border:2px solid #fff; z-index:2; }
+.imo-tab{ flex:1; display:flex; align-items:center; justify-content:center; padding:8px 0 10px; position:relative; }
+.imo-tab.active::after{ content:''; position:absolute; left:18%; right:18%; bottom:0; height:3px; border-radius:3px 3px 0 0; background:#00a2ff; }
+.imo-tab-badge{ position:absolute; top:2px; right:calc(50% - 24px); min-width:19px; height:19px; padding:0 5px; border-radius:999px; background:#2ecc71; color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; z-index:2; }
+.story-row{ flex:0 0 auto; display:flex; gap:14px; padding:14px 14px 10px; overflow-x:auto; background:#fff; scrollbar-width:none; }
+.story-row::-webkit-scrollbar{ display:none; }
+.story-item{ flex:0 0 auto; width:64px; border:none; background:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; }
+.story-cam{ position:relative; width:62px; height:62px; border-radius:50%; background:#eef1f4; display:flex; align-items:center; justify-content:center; }
+.story-plus{ position:absolute; right:-1px; bottom:-1px; width:22px; height:22px; border-radius:50%; background:#00a2ff; color:#fff; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center; border:2px solid #fff; line-height:1; }
+.story-av{ position:relative; line-height:0; }
+.story-av .avatar{ width:62px; height:62px; flex-basis:62px; }
+.story-badge{ position:absolute; top:-2px; right:-2px; min-width:21px; height:21px; padding:0 5px; border-radius:999px; background:#2ecc71; color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; border:2px solid #fff; z-index:2; }
+.story-name{ font-size:13px; color:#333; max-width:64px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.imo-search{ margin:8px 12px 0; }
+.imo-list{ background:#fff; padding:2px 0 12px; gap:0; }
+.c-row2{ display:flex; align-items:center; gap:12px; padding:11px 14px; cursor:pointer; }
+.c-row2:hover{ background:#f6f9fc; }
+.c-row2 .avatar{ width:52px; height:52px; flex-basis:52px; }
+.phone-shortcut{ border:none; background:none; cursor:pointer; padding:6px; flex:0 0 auto; line-height:0; }
+.imo-bottombar{ flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding:10px 18px calc(12px + env(safe-area-inset-bottom,0px)); background:#fff; border-top:1px solid #f0f0f0; }
+.imo-plus{ border:none; background:none; cursor:pointer; color:#00a2ff; font-size:34px; line-height:1; padding:2px 8px; font-weight:300; }
+.imo-search-ic{ border:none; background:none; cursor:pointer; padding:4px; line-height:0; }
+.dark-mode .imo-home, .dark-mode .imo-tabs, .dark-mode .story-row, .dark-mode .imo-list, .dark-mode .imo-bottombar{ background:#222; }
+.dark-mode .story-cam{ background:#333; }
+.dark-mode .story-cam svg{ fill:#ddd; }
+.dark-mode .story-name{ color:#ddd; }
+.dark-mode .c-row2:hover{ background:#2a2a2a; }
+.dark-mode .imo-bottombar{ border-top-color:#333; }
+.dark-mode .imo-search{ background:#2b2b2b; }
+.imo-home{ width:min(430px,100vw); }
+.dark-mode .statusbar svg{ fill:#ddd; stroke:#ddd; }
+.dark-mode .statusbar .speed{ color:#ccc; }

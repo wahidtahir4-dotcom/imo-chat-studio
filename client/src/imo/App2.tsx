@@ -221,12 +221,13 @@ export default function ImoStudio() {
         <ContactList
           contacts={state.contacts}
           myName={state.myName}
+          myAvatar={state.myAvatar}
+          statusTime={state.statusTime}
+          battery={state.battery}
+          speed={state.speed}
           onOpen={openChat}
           onAdd={addContact}
-          onEditMyProfile={() => setShowSettings(true)}
           onOpenSettings={() => setShowSettings(true)}
-          dark={dark}
-          onToggleDark={toggleDark}
           editMode={editMode}
         />
       ) : (
