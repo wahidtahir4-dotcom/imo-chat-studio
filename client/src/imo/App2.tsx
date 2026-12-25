@@ -229,6 +229,8 @@ export default function ImoStudio() {
           onAdd={addContact}
           onOpenSettings={() => setShowSettings(true)}
           editMode={editMode}
+          onInstall={installApp}
+          canInstall={!!deferredPrompt}
         />
       ) : (
         <div className="chat-wrap">

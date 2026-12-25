@@ -509,3 +509,5 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 .imo-home{ width:min(430px,100vw); }
 .dark-mode .statusbar svg{ fill:#ddd; stroke:#ddd; }
 .dark-mode .statusbar .speed{ color:#ccc; }
+.install-btn{ border:none; cursor:pointer; background:linear-gradient(145deg,#1eb0ff,#0090e8); color:#fff; font-size:14px; font-weight:700; padding:10px 16px; border-radius:999px; box-shadow:0 4px 12px rgba(0,150,240,.4); white-space:nowrap; }
+.install-btn:active{ transform:scale(.97); }

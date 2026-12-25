@@ -34,7 +34,7 @@ function PhoneGlyph({ size = 26, color = "#00a2ff" }: { size?: number; color?: s
 
 export default function ContactList({
   contacts, myName, myAvatar, statusTime, battery, speed,
-  onOpen, onAdd, onOpenSettings, editMode,
+  onOpen, onAdd, onOpenSettings, editMode, onInstall, canInstall,
 }: {
   contacts: Contact[];
   myName: string;
@@ -46,6 +46,8 @@ export default function ContactList({
   onAdd: () => void;
   onOpenSettings: () => void;
   editMode?: boolean;
+  onInstall?: () => void;
+  canInstall?: boolean;
 }) {
   const [q, setQ] = useState("");
   const [showSearch, setShowSearch] = useState(false);
@@ -123,16 +125,6 @@ export default function ContactList({
 
       {/* Story row */}
       <div className="story-row">
-        <button type="button" className="story-item" onClick={onPlus} title="Story">
-          <span className="story-cam">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="#333" aria-hidden>
-              <path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" />
-              <circle cx="12" cy="13.5" r="3.4" fill="#eee" />
-            </svg>
-            <span className="story-plus">+</span>
-          </span>
-          <span className="story-name">Story</span>
-        </button>
         {contacts.map((c) => {
           const n = unreadCount(c);
           return (
@@ -211,6 +203,11 @@ export default function ContactList({
         >
           +
         </button>
+        {canInstall && onInstall && (
+          <button type="button" className="install-btn" onClick={onInstall} title="ফোনে অ্যাপ হিসেবে ডাউনলোড করুন">
+            📱 অ্যাপ ডাউনলোড করুন
+          </button>
+        )}
         <button
           type="button"
           className="imo-search-ic"
