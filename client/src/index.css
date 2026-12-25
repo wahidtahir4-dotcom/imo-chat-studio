@@ -492,6 +492,74 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 .install-btn{ border:none; cursor:pointer; background:linear-gradient(145deg,#1eb0ff,#0090e8); color:#fff; font-size:14px; font-weight:700; padding:10px 16px; border-radius:999px; box-shadow:0 4px 12px rgba(0,150,240,.4); white-space:nowrap; }
 .install-btn:active{ transform:scale(.97); }
 
+/* ---- Calls tab ---- */
+.imo-tab{ border:none; background:none; cursor:pointer; font:inherit; }
+.call-filter{ flex:0 0 auto; display:flex; align-items:center; gap:22px; padding:10px 16px 8px; background:#fff; border-bottom:1px solid #f0f0f0; }
+.call-filter-btn{ position:relative; border:none; background:none; cursor:pointer; font-size:16px; font-weight:500; color:#8a8a8a; padding:4px 2px 8px; }
+.call-filter-btn.on{ color:#111; font-weight:600; }
+.call-filter-btn.on::after{ content:''; position:absolute; left:0; right:0; bottom:-1px; height:3px; border-radius:3px; background:#00a2ff; }
+.call-filter-spacer{ flex:1; }
+.call-filter-ic{ border:none; background:none; cursor:pointer; color:#00a2ff; padding:4px; display:flex; align-items:center; }
+.call-name{ font-size:16.5px; color:#111; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.call-name.missed{ color:#e02323; }
+.call-sub{ font-size:13.5px; color:#888; margin-top:3px; display:flex; align-items:center; gap:4px; }
+.call-arrow{ font-weight:700; font-size:14px; }
+.call-arrow.out{ color:#00a2ff; }
+.call-arrow.in{ color:#e02323; }
+.call-side-ic{ flex:0 0 auto; display:flex; align-items:center; }
+
+/* ---- People (Contacts) tab ---- */
+.people-actions{ flex:0 0 auto; display:flex; gap:10px; padding:12px 14px 4px; background:#fff; }
+.people-action{ flex:1; display:flex; align-items:center; gap:10px; border:none; background:#f2f6fa; border-radius:14px; padding:12px 14px; font-size:15px; font-weight:600; color:#111; cursor:pointer; text-align:left; }
+.people-action-ic{ display:flex; align-items:center; flex:0 0 auto; }
+
+/* ---- Me page ---- */
+.me-overlay{ position:fixed; inset:0; z-index:60; display:flex; justify-content:center; background:rgba(10,25,45,.35); }
+.me-overlay .me-screen{ width:min(430px,100vw); height:100%; }
+.me-screen{ background:#e9e9e9; }
+.me-head{ flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px; background:#fff; border-bottom:1px solid #eee; }
+.me-x{ border:none; background:none; cursor:pointer; color:#111; padding:6px; display:flex; align-items:center; }
+.me-title{ font-size:19px; font-weight:600; color:#111; }
+.me-head-spacer{ flex:1; }
+.me-theme-btn{ border:none; background:none; cursor:pointer; color:#111; padding:6px; display:flex; align-items:center; }
+.me-scroll{ flex:1; overflow-y:auto; padding-bottom:calc(16px + env(safe-area-inset-bottom,0px)); }
+.me-profile{ display:flex; align-items:center; gap:14px; background:#fff; padding:18px 16px; }
+.me-avatar-btn{ position:relative; border:none; background:none; cursor:pointer; padding:0; line-height:0; flex:0 0 auto; }
+.me-avatar-btn .avatar{ width:64px; height:64px; flex-basis:64px; }
+.me-cam{ position:absolute; right:-2px; bottom:-2px; width:24px; height:24px; border-radius:50%; background:#222; border:2px solid #fff; display:flex; align-items:center; justify-content:center; }
+.me-profile-info{ flex:1; min-width:0; }
+.me-name{ font-size:20px; font-weight:600; color:#111; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.me-sub{ font-size:14px; color:#888; margin-top:3px; display:flex; align-items:center; gap:5px; }
+.me-verified{ flex:0 0 auto; }
+.me-profile-chev{ flex:0 0 auto; display:flex; align-items:center; }
+.me-group{ margin-top:12px; background:#fff; }
+.me-row{ width:100%; display:flex; align-items:center; gap:14px; padding:15px 16px; border:none; border-bottom:1px solid #f0f0f0; background:#fff; cursor:pointer; font-size:16px; color:#111; text-align:left; font-family:inherit; }
+.me-row:last-child{ border-bottom:none; }
+.me-row-ic{ flex:0 0 auto; display:flex; align-items:center; }
+.me-tool-ic{ width:26px; justify-content:center; font-size:20px; }
+.me-row-label{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.me-row-extra{ font-size:14px; color:#9aa3ab; }
+.me-row-chev{ flex:0 0 auto; display:flex; align-items:center; }
+.me-label-row{ cursor:pointer; }
+.me-danger .me-row-label{ color:#c62828; }
+.me-note{ margin:14px 16px 0; font-size:13px; line-height:1.6; color:#888; }
+.dark-mode .me-screen{ background:#1a1a1a; }
+.dark-mode .me-head, .dark-mode .me-profile, .dark-mode .me-group, .dark-mode .me-row{ background:#222; }
+.dark-mode .me-head{ border-bottom-color:#333; }
+.dark-mode .me-title, .dark-mode .me-name, .dark-mode .me-row-label{ color:#f2f2f2; }
+.dark-mode .me-x, .dark-mode .me-theme-btn{ color:#eee; }
+.dark-mode .me-row{ border-bottom-color:#333; }
+.dark-mode .me-sub, .dark-mode .me-note{ color:#9a9a9a; }
+.dark-mode .me-cam{ background:#111; border-color:#222; }
+.dark-mode .call-filter{ background:#222; border-bottom-color:#333; }
+.dark-mode .call-filter-btn{ color:#9a9a9a; }
+.dark-mode .call-filter-btn.on{ color:#f2f2f2; }
+.dark-mode .call-name{ color:#f2f2f2; }
+.dark-mode .call-name.missed{ color:#ff6b6b; }
+.dark-mode .call-sub{ color:#9a9a9a; }
+.dark-mode .people-actions{ background:#222; }
+.dark-mode .people-action{ background:#2b2b2b; color:#f2f2f2; }
+
 /* Installed app (standalone): no fake status/navigation bars are rendered;
    only the phone's real system bars show. Keep safe-area padding so the
    app header does not sit under the real status bar. */

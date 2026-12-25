@@ -449,6 +449,9 @@ export function ContactEditor({
         <Field label="হেডারে দেখাবে (status)">
           <input type="text" value={draft.statusText} onChange={(e) => set({ statusText: e.target.value })} placeholder="Last seen 7:11 PM" />
         </Field>
+        <Field label="Contacts লিস্টে দেখাবে (Last seen)">
+          <input type="text" value={draft.lastSeen || ""} onChange={(e) => set({ lastSeen: e.target.value })} placeholder="Last seen 2:48 AM" />
+        </Field>
 
         <label className="check-row">
           <input type="checkbox" checked={!!draft.verified} onChange={(e) => set({ verified: e.target.checked })} />

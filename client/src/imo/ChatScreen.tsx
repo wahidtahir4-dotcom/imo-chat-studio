@@ -147,7 +147,7 @@ function Bubble({
 export default function ChatScreen({
   contact, myAvatar, myName,
   onBack, onEditContact, onEditMessage, editMode, onSendQuick, onSendSticker, scrollSignal,
-  dark, onToggleDark, onToggleEditMode, onAddMessage,
+  onToggleEditMode, onAddMessage,
 }: {
   contact: Contact;
   myAvatar?: string;
@@ -159,8 +159,6 @@ export default function ChatScreen({
   onSendQuick: (emoji: string) => void;
   onSendSticker: (stickerId: string) => void;
   scrollSignal: number;
-  dark?: boolean;
-  onToggleDark?: () => void;
   onToggleEditMode?: () => void;
   onAddMessage?: () => void;
 }) {
@@ -211,11 +209,6 @@ export default function ChatScreen({
         <button type="button" className="icon-btn h-icon" aria-label="Video call">
           <svg width="31" height="31" viewBox="0 0 24 24" fill="#00a2ff"><path d="M15 10.5l6-3.5v10l-6-3.5v-3zM3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" /></svg>
         </button>
-        {onToggleDark && (
-          <button type="button" className="icon-btn" aria-label="ডার্ক মোড" onClick={onToggleDark} title={dark ? "লাইট মোড" : "ডার্ক মোড"}>
-            <span style={{ fontSize: 20 }}>{dark ? "☀️" : "🌙"}</span>
-          </button>
-        )}
         <button type="button" className="icon-btn" aria-label="More options" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="#111"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg>
         </button>
@@ -236,9 +229,6 @@ export default function ChatScreen({
                   👤 নাম/ছবি এডিট করুন
                 </button>
               )}
-              <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onToggleDark?.(); }}>
-                {dark ? "☀️ লাইট মোড" : "🌙 ডার্ক মোড"}
-              </button>
             </div>
           </>
         )}

@@ -97,6 +97,8 @@ export interface Contact {
   name: string;
   relation?: string;
   statusText: string;
+  /** "Last seen 2:48 AM" shown on the People tab */
+  lastSeen?: string;
   avatar?: string; // data URL
   verified?: boolean;
   messages: ChatMessage[];
@@ -107,6 +109,9 @@ export interface StudioState {
   theme?: ThemeMode;
   editMode?: boolean;
   myName: string;
+  /** Shown on the Me page profile header */
+  imoId?: string;
+  phone?: string;
   myAvatar?: string;
   contacts: Contact[];
   activeId: string;
@@ -129,6 +134,7 @@ export function seedState(): StudioState {
     name: "Ummeda Sailoo",
     relation: "",
     statusText: "Last seen 7:11 PM",
+    lastSeen: "Last seen 7:11 PM",
     verified: true,
     messages: [
       m("call", "in", "2026-12-03", "10:10 PM", { callType: "missed", callDuration: "Tap to call back" }),
@@ -168,11 +174,12 @@ export function seedState(): StudioState {
       `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#f0abfc"/></linearGradient></defs><rect width="600" height="420" fill="url(#g)"/><text x="300" y="220" font-size="110" text-anchor="middle">🌹</text><text x="300" y="300" font-size="34" fill="#ffffff" text-anchor="middle" font-family="sans-serif">ডেমো ছবি</text></svg>`
     );
 
-  const demo = (name: string, relation: string, status: string): Contact => ({
+  const demo = (name: string, relation: string, status: string, lastSeen: string = status): Contact => ({
     id: uid(),
     name,
     relation,
     statusText: status,
+    lastSeen,
     verified: true,
     messages: [
       m("text", "in", "2026-12-24", "8:02 PM", { text: "আসসালামু আলাইকুম, কেমন আছেন?" }),
@@ -187,13 +194,13 @@ export function seedState(): StudioState {
 
   const contacts: Contact[] = [
     ummeda,
-    demo("রহিমের মা", "ছেলের মা", "Last seen 6:42 PM"),
-    demo("করিমের বউ", "বউ", "online"),
-    demo("সালমা বেগম", "মেয়ের মা", "Last seen 5:10 PM"),
-    demo("জামাই বাবু", "জামাই", "Last seen 4:58 PM"),
-    demo("পুত্রবধূ নুসরাত", "পুত্রবধূ", "online"),
-    demo("আবদুল চাচা", "", "Last seen yesterday"),
-    demo("মিজান ভাই", "", "Last seen 1:20 PM"),
+    demo("রহিমের মা", "ছেলের মা", "Last seen 6:42 PM", "Last seen 2:48 AM"),
+    demo("করিমের বউ", "বউ", "online", "Last seen 2:41 AM"),
+    demo("সালমা বেগম", "মেয়ের মা", "Last seen 5:10 PM", "Last seen 2:30 AM"),
+    demo("জামাই বাবু", "জামাই", "Last seen 4:58 PM", "Last seen 2:14 AM"),
+    demo("পুত্রবধূ নুসরাত", "পুত্রবধূ", "online", "Last seen 1:58 AM"),
+    demo("আবদুল চাচা", "", "Last seen yesterday", "Last seen 1:20 AM"),
+    demo("মিজান ভাই", "", "Last seen 1:20 PM", "Last seen 12:47 AM"),
   ];
 
   return {
@@ -201,6 +208,8 @@ export function seedState(): StudioState {
     theme: "light",
     editMode: false,
     myName: "আমি",
+    imoId: "imoid_U02XmUzxt4",
+    phone: "646012961",
     contacts,
     activeId: ummeda.id,
   };
@@ -278,4 +287,78 @@ export function lastMessagePreview(c: Contact): string {
     outgoing: "Audio call",
   };
   return `📞 ${map[last.callType || "audio"]}`;
+}
+
+export interface CallRow {
+  key: string;
+  contactId: string;
+  name: string;
+  avatar?: string;
+  date: string;
+  time: string;
+  callType: CallType;
+  dir: Direction;
+  /** How many consecutive identical calls are grouped here (shown as (n)) */
+  count: number;
+}
+
+/**
+ * Build the Calls-tab history from every contact's call messages,
+ * newest first. Consecutive calls with the same contact, date and
+ * time are grouped into one row with a count, like real Imo.
+ */
+export function collectCalls(contacts: Contact[]): CallRow[] {
+  const all: (ChatMessage & { contact: Contact })[] = [];
+  for (const c of contacts) {
+    for (const msg of c.messages) {
+      if (msg.kind === "call") all.push({ ...msg, contact: c });
+    }
+  }
+  const sorted = all
+    .map((msg, i) => ({ msg, i }))
+    .sort((a, b) => {
+      if (a.msg.date !== b.msg.date) return a.msg.date > b.msg.date ? -1 : 1;
+      const dt = timeToMinutes(b.msg.time) - timeToMinutes(a.msg.time);
+      return dt !== 0 ? dt : b.i - a.i;
+    })
+    .map((x) => x.msg);
+
+  const rows: CallRow[] = [];
+  for (const msg of sorted) {
+    const prev = rows[rows.length - 1];
+    if (
+      prev &&
+      prev.contactId === msg.contact.id &&
+      prev.date === msg.date &&
+      prev.time === msg.time &&
+      prev.callType === (msg.callType || "audio") &&
+      prev.dir === msg.dir
+    ) {
+      prev.count += 1;
+    } else {
+      rows.push({
+        key: msg.id,
+        contactId: msg.contact.id,
+        name: msg.contact.name,
+        avatar: msg.contact.avatar,
+        date: msg.date,
+        time: msg.time,
+        callType: msg.callType || "audio",
+        dir: msg.dir,
+        count: 1,
+      });
+    }
+  }
+  return rows;
+}
+
+/** "Today, 12:18 AM" / "Yesterday, 9:15 AM" / "Dec 24, 11:11 PM" */
+export function callDateLabel(date: string, time: string): string {
+  const today = todayISO();
+  if (date === today) return `Today, ${time}`;
+  const d = new Date(date + "T00:00:00");
+  const t = new Date(today + "T00:00:00");
+  const diffDays = Math.round((t.getTime() - d.getTime()) / 86400000);
+  if (diffDays === 1) return `Yesterday, ${time}`;
+  return `${fmtDatePill(date)}, ${time}`;
 }

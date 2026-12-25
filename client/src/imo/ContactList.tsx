@@ -1,9 +1,13 @@
 import { useMemo, useRef, useState } from "react";
 import type { Contact } from "./types";
-import { fmtDatePill, lastMessagePreview, todayISO } from "./types";
+import { callDateLabel, collectCalls, fmtDatePill, lastMessagePreview, todayISO } from "./types";
+import type { CallRow } from "./types";
 import { ContactAvatar, MyAvatar } from "./bits";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+type HomeTab = "chats" | "calls" | "people";
+type CallFilter = "all" | "missed";
 
 function listTimeLabel(c: Contact): string {
   const last = c.messages[c.messages.length - 1];
@@ -48,11 +52,19 @@ export default function ContactList({
 }) {
   const [q, setQ] = useState("");
   const [showSearch, setShowSearch] = useState(false);
+  const [tab, setTab] = useState<HomeTab>("chats");
+  const [callFilter, setCallFilter] = useState<CallFilter>("all");
   const searchRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(
     () => contacts.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase())),
     [contacts, q]
+  );
+
+  const calls = useMemo(() => collectCalls(contacts), [contacts]);
+  const shownCalls = useMemo(
+    () => (callFilter === "missed" ? calls.filter((r) => r.callType === "missed") : calls),
+    [calls, callFilter]
   );
 
   const toggleSearch = () => {
@@ -83,29 +95,48 @@ export default function ContactList({
           <span className="online-dot" />
         </button>
 
-        <div className="imo-tab active" aria-label="Chats">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="#00a2ff" aria-hidden>
+        <button
+          type="button"
+          className={`imo-tab${tab === "chats" ? " active" : ""}`}
+          aria-label="Chats"
+          aria-pressed={tab === "chats"}
+          onClick={() => setTab("chats")}
+        >
+          <svg width="34" height="34" viewBox="0 0 24 24" fill={tab === "chats" ? "#00a2ff" : "#c9ced6"} aria-hidden>
             <path d="M4 3h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4v-4H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
             <path d="M7 8h10M7 12h6" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
-        </div>
+        </button>
 
-        <div className="imo-tab" aria-label="Calls">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="#c9ced6" aria-hidden>
-            <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" />
+        <button
+          type="button"
+          className={`imo-tab${tab === "calls" ? " active" : ""}`}
+          aria-label="Calls"
+          aria-pressed={tab === "calls"}
+          onClick={() => setTab("calls")}
+        >
+          <svg width="30" height="30" viewBox="0 0 24 24" fill={tab === "calls" ? "#00a2ff" : "#c9ced6"} aria-hidden>
+            <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1-.4 2.3-.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" />
           </svg>
-        </div>
+        </button>
 
-        <div className="imo-tab" aria-label="People">
+        <button
+          type="button"
+          className={`imo-tab${tab === "people" ? " active" : ""}`}
+          aria-label="People"
+          aria-pressed={tab === "people"}
+          onClick={() => setTab("people")}
+        >
           <span className="imo-tab-badge">1</span>
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="#c9ced6" aria-hidden>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill={tab === "people" ? "#00a2ff" : "#c9ced6"} aria-hidden>
             <circle cx="12" cy="8" r="4" />
             <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v.5H4z" />
           </svg>
-        </div>
+        </button>
       </div>
 
       {/* Story row */}
+      {tab === "chats" && (
       <div className="story-row">
         {contacts.map((c) => {
           const n = unreadCount(c);
@@ -120,6 +151,7 @@ export default function ContactList({
           );
         })}
       </div>
+      )}
 
       {/* search (opened from bottom search icon) */}
       {showSearch && (
@@ -136,6 +168,7 @@ export default function ContactList({
       )}
 
       {/* contact list */}
+      {tab === "chats" && (
       <div className="contact-list imo-list">
         {filtered.map((c) => (
           <div
@@ -173,6 +206,147 @@ export default function ContactList({
           </div>
         )}
       </div>
+      )}
+
+      {/* bottom bar: + (left) and search (right), like real Imo */}
+      {tab === "calls" && (
+        <>
+          <div className="call-filter">
+            <button
+              type="button"
+              className={`call-filter-btn${callFilter === "all" ? " on" : ""}`}
+              aria-pressed={callFilter === "all"}
+              onClick={() => setCallFilter("all")}
+            >
+              All
+            </button>
+            <button
+              type="button"
+              className={`call-filter-btn${callFilter === "missed" ? " on" : ""}`}
+              aria-pressed={callFilter === "missed"}
+              onClick={() => setCallFilter("missed")}
+            >
+              Missed
+            </button>
+            <span className="call-filter-spacer" />
+            <button
+              type="button"
+              className="call-filter-ic"
+              aria-label="খুঁজুন"
+              title="খুঁজুন"
+              onClick={toggleSearch}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="M15.5 15.5L21 21" />
+              </svg>
+            </button>
+          </div>
+          <div className="contact-list imo-list">
+            {shownCalls.map((r: CallRow) => {
+              const missed = r.callType === "missed";
+              const video = r.callType === "video";
+              return (
+                <div
+                  key={r.key}
+                  className="c-row2 call-row"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onOpen(r.contactId)}
+                  onKeyDown={(e) => { if (e.key === "Enter") onOpen(r.contactId); }}
+                >
+                  <ContactAvatar src={r.avatar} name={r.name} verified={false} />
+                  <div className="c-info">
+                    <div className={`call-name${missed ? " missed" : ""}`}>
+                      {r.name}{r.count > 1 ? `(${r.count})` : ""}
+                    </div>
+                    <div className="call-sub">
+                      <span className={`call-arrow${missed ? " in" : " out"}`}>{missed ? "↙" : "↗"}</span>
+                      {callDateLabel(r.date, r.time)}
+                    </div>
+                  </div>
+                  <span className="call-side-ic" aria-hidden>
+                    {video ? (
+                      <svg width="30" height="30" viewBox="0 0 24 24" fill="#00a2ff">
+                        <path d="M15 10.5l6-3.5v10l-6-3.5v-3zM3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" />
+                      </svg>
+                    ) : (
+                      <PhoneGlyph size={26} />
+                    )}
+                  </span>
+                </div>
+              );
+            })}
+            {shownCalls.length === 0 && (
+              <div className="empty-chat">
+                {callFilter === "missed" ? "কোনো মিসড কল নেই।" : "এখনো কোনো কলের রেকর্ড নেই।"}
+                {editMode && (<><br />এডিট মোডে চ্যাটে কল মেসেজ যোগ করলেই এখানে দেখাবে।</>)}
+              </div>
+            )}
+          </div>
+        </>
+      )}
+
+      {tab === "people" && (
+        <>
+          <div className="people-actions">
+            <button type="button" className="people-action" onClick={onAdd}>
+              <span className="people-action-ic">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#00a2ff" aria-hidden>
+                  <circle cx="10" cy="8" r="3.6" />
+                  <path d="M3.5 20c0-3.4 2.9-5.4 6.5-5.4 1.2 0 2.3.2 3.3.7" />
+                  <path d="M18.5 14v6M15.5 17h6" stroke="#00a2ff" strokeWidth="2.2" strokeLinecap="round" />
+                </svg>
+              </span>
+              <span>New Contacts</span>
+            </button>
+            <button type="button" className="people-action" onClick={() => setTab("calls")}>
+              <span className="people-action-ic">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#00a2ff" aria-hidden>
+                  <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3-.6 3.6-.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" />
+                </svg>
+              </span>
+              <span>Call History</span>
+            </button>
+          </div>
+          <div className="contact-list imo-list">
+            {filtered.map((c) => (
+              <div
+                key={c.id}
+                className="c-row2"
+                role="button"
+                tabIndex={0}
+                onClick={() => onOpen(c.id)}
+                onKeyDown={(e) => { if (e.key === "Enter") onOpen(c.id); }}
+              >
+                <ContactAvatar src={c.avatar} name={c.name} verified={c.verified} />
+                <div className="c-info">
+                  <div className="c-top">
+                    <strong>{c.name}</strong>
+                    {c.relation && <span className="rel">{c.relation}</span>}
+                  </div>
+                  <div className="c-prev">{c.lastSeen || c.statusText}</div>
+                </div>
+                <button
+                  type="button"
+                  className="phone-shortcut"
+                  aria-label={`${c.name}-কে কল করুন`}
+                  title="কল করুন"
+                  onClick={(e) => { e.stopPropagation(); onOpen(c.id); }}
+                >
+                  <PhoneGlyph />
+                </button>
+              </div>
+            ))}
+            {filtered.length === 0 && (
+              <div className="empty-chat">
+                কোনো কন্ট্যাক্ট মিলছে না।
+                {editMode && (<><br />নিচের ➕ বাটনে নতুন জন যোগ করুন।</>)}
+              </div>
+            )}
+          </div>
+        </>
+      )}
 
       {/* bottom bar: + (left) and search (right), like real Imo */}
       <div className="imo-bottombar">

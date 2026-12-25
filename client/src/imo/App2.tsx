@@ -3,6 +3,7 @@ import type { ChatMessage, Contact, StudioState } from "./types";
 import { findSticker, seedState, sortMessages, todayISO, uid } from "./types";
 import ChatScreen from "./ChatScreen";
 import ContactList from "./ContactList";
+import MePage from "./MePage";
 import { AddMessageSheet, ContactEditor, MessageEditor, fileToDataURL } from "./EditorPanel";
 import { MyAvatar } from "./bits";
 
@@ -16,6 +17,11 @@ function loadState(): StudioState {
       if (parsed && Array.isArray(parsed.contacts)) {
         if (parsed.theme === undefined) parsed.theme = "light";
         if (parsed.editMode === undefined) parsed.editMode = false;
+        // older saves have no per-contact lastSeen yet — fall back to the header status
+        parsed.contacts = parsed.contacts.map((c) => ({
+          ...c,
+          lastSeen: c.lastSeen || c.statusText,
+        }));
         return parsed;
       }
     }
@@ -86,6 +92,7 @@ export default function ImoStudio() {
       name: "নতুন কন্ট্যাক্ট",
       relation: "",
       statusText: "Last seen just now",
+      lastSeen: "Last seen just now",
       verified: true,
       messages: [],
     };
@@ -250,8 +257,6 @@ export default function ImoStudio() {
             onSendQuick={sendQuickEmoji}
             onSendSticker={sendSticker}
             scrollSignal={scrollSignal}
-            dark={dark}
-            onToggleDark={toggleDark}
             onToggleEditMode={() => setEditMode(!editMode)}
             onAddMessage={() => setShowAdd(true)}
           />
@@ -267,62 +272,32 @@ export default function ImoStudio() {
       )}
 
       {showSettings && (
-        <div className="sheet-backdrop" onClick={() => setShowSettings(false)}>
-          <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="sheet-head">
-              <h3>⚙️ আমার প্রোফাইল ও সেটিংস</h3>
-              <button type="button" className="sheet-x" onClick={() => setShowSettings(false)}>✕</button>
-            </div>
-
-            <div className="avatar-edit">
-              <MyAvatar src={state.myAvatar} name={state.myName} />
-              <div className="avatar-btns">
-                <button type="button" className="btn-soft" onClick={() => myFileRef.current?.click()}>📷 আমার ছবি বসান</button>
-                {state.myAvatar && (
-                  <button type="button" className="btn-soft" onClick={() => setState((s) => ({ ...s, myAvatar: undefined }))}>ছবি সরান</button>
-                )}
-              </div>
-              <input
-                ref={myFileRef} type="file" accept="image/*" hidden
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) fileToDataURL(f, (url) => setState((s) => ({ ...s, myAvatar: url })));
-                  e.target.value = "";
-                }}
-              />
-            </div>
-
-            <label className="fld"><span>আমার নাম (ডান পাশের বাবলে দেখাবে)</span>
-              <input value={state.myName} onChange={(e) => setState((s) => ({ ...s, myName: e.target.value }))} />
-            </label>
-
-            <button type="button" className="btn-soft wide-btn" onClick={toggleDark}>
-              {dark ? "☀️ লাইট মোড চালু করুন" : "🌙 ডার্ক মোড চালু করুন"}
-            </button>
-
-            <button
-              type="button"
-              className="btn-soft wide-btn"
-              aria-pressed={editMode}
-              onClick={() => setEditMode(!editMode)}
-            >
-              {editMode ? "✏️ এডিট মোড চালু আছে — বন্ধ করুন" : "✏️ এডিট মোড চালু করুন"}
-            </button>
-            <p className="hint" style={{ marginTop: -6, marginBottom: 12 }}>
-              এডিট মোড চালু থাকলেই চ্যাটে মেসেজে ক্লিক করে এডিট, ➕ মেসেজ যোগ, নাম/ছবি বদলানো যাবে। বন্ধ থাকলে অ্যাপটি হুবহু আসল Imo-এর মতো দেখাবে।
-            </p>
-
-            <div className="settings-actions">
-              <button type="button" className="btn-soft" onClick={installApp}>📱 ফোনে Install করুন</button>
-              <button type="button" className="btn-soft" onClick={exportJSON}>⬇️ Backup নিন</button>
-              <label className="btn-soft file-label">
-                ⬆️ Backup Restore
-                <input type="file" accept="application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importJSON(f); e.target.value = ""; }} />
-              </label>
-              <button type="button" className="btn-danger" onClick={resetAll}>🔄 ডেমো রিস্টোর</button>
-            </div>
-            <p className="hint">সবকিছু অটো-সেভ হয় — ব্রাউজার বন্ধ করে আবার খুললেও থেকে যাবে।</p>
-          </div>
+        <div className="me-overlay">
+        <MePage
+          myName={state.myName}
+          myAvatar={state.myAvatar}
+          imoId={state.imoId || "imoid_U02XmUzxt4"}
+          phone={state.phone || "646012961"}
+          dark={dark}
+          onClose={() => setShowSettings(false)}
+          onToggleDark={toggleDark}
+          onAvatarChange={(url) => setState((s) => ({ ...s, myAvatar: url }))}
+          onSwitchAccount={() => setToast("এই ডেমোতে অ্যাকাউন্ট সুইচ নেই — একটি প্রোফাইলই ব্যবহার হয়")}
+          onSecurity={() => setToast("এই ডেমোতে সিকিউরিটি অপশন নেই")}
+          onSettings={() => setShowSettings(false)}
+          onDiamonds={() => setToast("My Diamonds — এই ডেমোতে নেই")}
+          onPremium={() => setToast("Premium — এই ডেমোতে নেই")}
+          onFiles={() => setToast("My Files — এই ডেমোতে নেই")}
+          onIBubble={() => setToast("iBubble — এই ডেমোতে নেই")}
+          onShare={() => setToast("এই পেজের লিঙ্ক কপি করে বন্ধুকে পাঠান")}
+          onHelp={() => setToast("সাহায্য দরকার হলে অ্যাপের মালিককে জানান")}
+          editMode={editMode}
+          onToggleEditMode={() => setEditMode(!editMode)}
+          onInstall={installApp}
+          onExport={exportJSON}
+          onImportFile={importJSON}
+          onReset={resetAll}
+        />
         </div>
       )}
 

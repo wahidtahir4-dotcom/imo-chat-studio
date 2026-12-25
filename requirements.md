@@ -12,31 +12,59 @@ for now; accounts/cloud are a later business phase.
   the back button returns to the first page.
 - The first page mirrors real Imo's home screen (reference: user's
   screenshot, 2026-12-25):
-  - Fake phone status bar on top (editable time / speed / battery).
-  - Tab bar: my avatar (left, opens Settings), Chats tab active
+  - No fake phone status bar: only the phone's real system bar shows
+    (the earlier editable fake time / Wi-Fi / SIM / battery bar was
+    removed entirely, per the owner's installed-app screenshot).
+  - Tab bar: my avatar (left, opens the Me page), Chats tab active
     (blue bubble icon + blue underline), Calls tab (grey phone),
-    People tab (grey person + green badge "1").
-  - Story row: "Story" camera tile with blue + badge, then each
-    contact's avatar with a green unread-count badge and truncated
-    name. Tapping a story avatar opens that contact's chat.
-  - Contact list: avatar, name, relation chip, last message time,
+    People tab (grey person + green badge "1"). All three tabs are
+    functional:
+    - Chats: story row + chat list (unchanged look).
+    - Calls: "All / Missed" filter row + call history built from
+      every contact's call messages, newest first; grouped counts
+      like Raja(7); outgoing ↗ blue, missed ↙ red with the name in
+      red; date label "Today, 12:18 AM" style; video calls get a
+      blue video icon. Tapping a row opens that chat.
+    - People (Contacts): New Contacts / Call History actions on top,
+      then the contact list with "Last seen …" as the subtitle
+      (separate editable field from the chat-header status) and a
+      blue phone shortcut.
+  - Story row (Chats tab only): each contact's avatar with a green
+    unread-count badge and truncated name (no Story camera tile).
+    Tapping a story avatar opens that contact's chat.
+  - Chat list: avatar, name, relation chip, last message time,
     last message preview (photo icon for images, blocked-call text
     for blocked calls), and a blue phone shortcut on the right that
     opens the chat (no real call).
+  - Me page (tapping the top-left avatar, or the bottom "+" in normal
+    view): full-screen page in real Imo's layout — header with ✕,
+    "Me" title and a sun/moon dark-mode toggle at the top right;
+    profile row (avatar with camera badge, my name, imo ID, phone
+    with verified tick); menu groups Switch Account / Security &
+    Privacy / Settings / My Diamonds / Premium / My Files / iBubble /
+    Share imo / Help & Feedback (decorative rows in this mockup
+    phase, Settings returns to the list). No clutter below the
+    required rows beyond the studio tools (edit-mode toggle,
+    Install, Backup/Restore, demo reset), which the owner needs to
+    keep using the app.
   - Bottom bar: blue "+" on the left (opens Settings search in normal
-    view; in edit mode it adds a new contact) and a blue search icon
+    view — opens the Me page; in edit mode it adds a new contact)
+    and a blue search icon
     on the right that expands a search field filtering the list.
-  - My-profile row and Settings access stay available but must not
-    break the Imo look: Settings is reached from the top-left avatar,
-    the ⋮ menu, or the bottom "+" (normal view).
+  - Settings access stays available without breaking the Imo look:
+    reached from the top-left avatar (Me page), the ⋮ menu, or the
+    bottom "+" (normal view).
 - Edit controls stay hidden by default (per earlier requirement):
   the "+" adds a contact only in edit mode; in normal view it opens
-  Settings. No edit toolbar/FAB in normal view.
+  the Me page. No edit toolbar/FAB in normal view.
 - Dark mode must restyle the whole first page.
 
 ## Chat screen
-- Unchanged Imo-style chat: status bar, header (back, name/status,
-  audio/video call icons, dark toggle, ⋮ menu), date pills, bubbles.
+- Unchanged Imo-style chat: header (back, name/status, audio/video
+  call icons, ⋮ menu), date pills, bubbles. No fake status bar and
+  no dark-mode toggle in the chat (per the owner's video): dark mode
+  is toggled only from the Me page's top-right sun/moon icon (and
+  the studio tools row there).
 - Messages are sorted chronologically by date then time; saving a
   message with a chosen date/time places it at that exact position.
 
