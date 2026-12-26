@@ -244,14 +244,14 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 .bubble.out .call-ico{ background:rgba(255,255,255,.75); }
 .call-text{ flex:1; } .call-text .meta{ margin-top:1px; }
 
-.voice{ display:flex; align-items:center; gap:12px; min-width:min(230px,56vw); }
+.voice{ display:flex; align-items:center; gap:10px; }
 .voice-bubble.in{ background:#3a3a3a; color:#f2f2f2; }
 .play{ width:38px; height:38px; border-radius:50%; background:#fff; border:none; cursor:pointer; flex:0 0 38px; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(0,0,0,.25); }
 .play .tri{ width:0; height:0; border-left:12px solid #222; border-top:7px solid transparent; border-bottom:7px solid transparent; margin-left:2px; }
 .play .pause{ display:none; gap:3px; } .play .pause i{ width:4px; height:13px; background:#222; display:block; }
 .play.playing .tri{ display:none; } .play.playing .pause{ display:flex; }
-.voice-r{ flex:1; min-width:min(130px,32vw); }
-.wave{ display:flex; align-items:center; gap:2px; height:24px; overflow:hidden; }
+.voice-r{ flex:0 0 auto; width:min(74px,19vw); }
+.wave{ display:flex; align-items:center; gap:2px; height:24px; overflow:hidden; width:100%; }
 .wave i{ width:3px; border-radius:2px; background:#9aa3ab; display:block; flex:0 0 auto; }
 .bubble.out .wave i{ background:#8fa9bd; }
 .wave i.played-in{ background:#444; } .wave i.played-out{ background:#1b7fb8; }
