@@ -111,6 +111,11 @@ for now; accounts/cloud are a later business phase.
   panel is still reachable from the editor (add-message sheet).
 - The dashed editing outline appears only in edit mode on hover;
   call cards have no border in normal view.
+- Call bubbles: title is medium weight (500), and the time sits on
+  the SAME baseline as the title (not dropped below). The incoming/
+  missed phone icon inside the pale circle is slightly smaller and
+  centered. Incoming bubbles show a light-gray outline ♡ reaction
+  icon outside the bubble, vertically centered on the right.
 - Quick reply is a slim Imo-style bar (💎, Ok, ?, 😊, Hello, …)
   above the input; items send as text/emoji outgoing messages.
 - Toasts appear below the header at the top so they never cover

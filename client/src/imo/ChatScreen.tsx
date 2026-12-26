@@ -74,9 +74,11 @@ function Bubble({
             <CallIcon type={m.callType || "audio"} />
           </div>
           <div className="call-text">
-            <div className="title">{callTitle(m)}</div>
+            <div className="call-title-row">
+              <span className="title">{callTitle(m)}</span>
+              <span className="call-time">{m.time}</span>
+            </div>
             <div className="sub">{m.callDuration || "Tap to call again"}</div>
-            {meta}
           </div>
         </div>
       </div>
@@ -145,6 +147,7 @@ function Bubble({
       {!out && avatarEl}
       {body}
       {out && avatarEl}
+      {!out && <div className="heart" aria-hidden>♡</div>}
     </div>
   );
 }

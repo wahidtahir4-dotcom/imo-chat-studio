@@ -42,8 +42,8 @@ export function CallIcon({ type, size = 30 }: { type: CallType; size?: number })
     <svg width={size} height={size} viewBox="0 0 32 32">
       {incomingLike ? (
         <>
-          <g transform="translate(6,0) scale(1.05)"><path fill={color} d={PHONE} /></g>
-          <path d="M11 28H3v-8M3 28l8.5-8.5" stroke={color} strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <g transform="translate(8.5,2.5) scale(0.82)"><path fill={color} d={PHONE} /></g>
+          <path d="M10.5 26.5H4.5v-6M4.5 26.5L11 20" stroke={color} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </>
       ) : (
         <>
