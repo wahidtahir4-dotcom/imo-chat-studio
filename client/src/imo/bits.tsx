@@ -28,7 +28,7 @@ const PHONE =
 
 export function CallIcon({ type, size = 30 }: { type: CallType; size?: number }) {
   const missed = type === "missed" || type === "blocked";
-  const color = missed ? "#e02323" : "#111";
+  const color = missed ? "#f64f44" : "#111";
   if (type === "video") {
     return (
       <svg width={size} height={size} viewBox="0 0 32 32">
@@ -40,7 +40,14 @@ export function CallIcon({ type, size = 30 }: { type: CallType; size?: number })
   const incomingLike = missed || type === "incoming";
   return (
     <svg width={size} height={size} viewBox="0 0 32 32">
-      {incomingLike ? (
+      {missed ? (
+        <>
+          <g transform="translate(6.4,5.2) scale(0.9)">
+            <path fill={color} d={PHONE} />
+            <path d="M15 4v5.5M15 9.5H20M20 4L15 9.5" stroke={color} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </>
+      ) : incomingLike ? (
         <>
           <g transform="translate(8.5,2.5) scale(0.82)"><path fill={color} d={PHONE} /></g>
           <path d="M10.5 26.5H4.5v-6M4.5 26.5L11 20" stroke={color} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
