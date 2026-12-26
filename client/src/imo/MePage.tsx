@@ -282,7 +282,19 @@ export default function MePage({
         </div>
 
         <div className="me-group">
-          {row(<DiamondIcon />, "My Diamonds", onDiamonds)}
+          <button type="button" className="me-row" onClick={onDiamonds}>
+            <span className="me-row-ic">{<DiamondIcon />}</span>
+            <span className="me-row-label">My Diamonds</span>
+            <span className="me-diamond-badges" aria-hidden>
+              {[0, 1, 2, 3, 4].map((i) => (
+                <svg key={i} width="15" height="15" viewBox="0 0 24 24" fill="none">
+                  <path d="M6 3h12l4 6-10 12L2 9l4-6z" fill="#38bdf8" />
+                  <path d="M2 9h20" stroke="#e0f2fe" strokeWidth="1.6" />
+                </svg>
+              ))}
+            </span>
+            <span className="me-row-chev"><Chevron /></span>
+          </button>
           {row(<CrownIcon />, "Premium", onPremium)}
           {row(<FolderIcon />, "My Files", onFiles)}
         </div>

@@ -6,6 +6,7 @@ import ContactList from "./ContactList";
 import MePage from "./MePage";
 import { AddMessageSheet, ContactEditor, MessageEditor, fileToDataURL } from "./EditorPanel";
 import { MyAvatar } from "./bits";
+import jsQR from "jsqr";
 
 const KEY = "imo-chat-studio-v1";
 
@@ -29,6 +30,71 @@ function loadState(): StudioState {
   return seedState();
 }
 
+function QRScanner({ onClose, onToast }: { onClose: () => void; onToast: (m: string) => void }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    let raf = 0;
+    let stream: MediaStream | null = null;
+    let stopped = false;
+    const tick = () => {
+      if (stopped) return;
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      if (video && canvas && video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = jsQR(img.data, img.width, img.height);
+          if (code) {
+            stopped = true;
+            stream?.getTracks().forEach((t) => t.stop());
+            onToast(`✅ QR স্ক্যান হয়েছে: ${code.data.slice(0, 60)}`);
+            onClose();
+            return;
+          }
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    navigator.mediaDevices?.getUserMedia({ video: { facingMode: "environment" } })
+      .then((s) => {
+        stream = s;
+        if (videoRef.current) {
+          videoRef.current.srcObject = s;
+          videoRef.current.play().catch(() => {});
+        }
+        tick();
+      })
+      .catch(() => setErr("ক্যামেরা খুলতে পারিনি — ব্রাউজারে ক্যামেরা অনুমতি দিন (HTTPS লাগবে)।"));
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, [onClose, onToast]);
+
+  return (
+    <div className="qr-overlay">
+      <div className="qr-box">
+        <div className="qr-head">
+          <strong>📷 QR কোড স্ক্যান করুন</strong>
+          <button type="button" className="sheet-x" onClick={onClose} aria-label="বন্ধ করুন">✕</button>
+        </div>
+        <video ref={videoRef} playsInline muted className="qr-video" />
+        <canvas ref={canvasRef} hidden />
+        <div className="qr-frame" aria-hidden />
+        {err ? <p className="qr-err">{err}</p> : <p className="qr-hint">QR কোডটি ফ্রেমের ভেতরে ধরুন…</p>}
+      </div>
+    </div>
+  );
+}
+
 export default function ImoStudio() {
   const [state, setState] = useState<StudioState>(() => loadState());
   const [screen, setScreen] = useState<"list" | "chat">("list");
@@ -36,6 +102,7 @@ export default function ImoStudio() {
   const [showAdd, setShowAdd] = useState(false);
   const [editingContact, setEditingContact] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showQR, setShowQR] = useState(false);
   const [scrollSignal, setScrollSignal] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -245,6 +312,7 @@ export default function ImoStudio() {
           onInstall={installApp}
           canInstall={!!deferredPrompt}
           onToast={(msg) => setToast(msg)}
+          onScanQR={() => setShowQR(true)}
         />
       ) : (
         <div className="chat-wrap">
@@ -259,7 +327,6 @@ export default function ImoStudio() {
             onSendQuick={sendQuickEmoji}
             onSendSticker={sendSticker}
             scrollSignal={scrollSignal}
-            onToggleEditMode={() => setEditMode(!editMode)}
             onAddMessage={() => setShowAdd(true)}
           />
         </div>
@@ -308,6 +375,7 @@ export default function ImoStudio() {
       )}
 
       {toast && <div className="toast">{toast}</div>}
+      {showQR && <QRScanner onClose={() => setShowQR(false)} onToast={(m) => setToast(m)} />}
     </div>
   );
 }

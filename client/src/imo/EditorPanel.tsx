@@ -192,6 +192,10 @@ export function MessageEditor({
             <Field label="ছবির নিচের লেখা (caption)">
               <input type="text" value={draft.caption || ""} onChange={(e) => set({ caption: e.target.value })} placeholder="যেমন: আজকের ছবি 📷" />
             </Field>
+            <label className="check-row">
+              <input type="checkbox" checked={!!draft.isVideo} onChange={(e) => set({ isVideo: e.target.checked })} />
+              <span>▶ ভিডিও প্লে আইকন দেখান (ছবির মাঝখানে)</span>
+            </label>
           </>
         )}
 
@@ -212,6 +216,7 @@ export function MessageEditor({
             <Field label="কলের ধরন">
               <select value={draft.callType || "audio"} onChange={(e) => set({ callType: e.target.value as CallType })}>
                 <option value="missed">Missed (লাল) — মিসড কল</option>
+                <option value="blocked">Blocked (লাল) — Blocked from calling</option>
                 <option value="canceled">Canceled — বাতিল</option>
                 <option value="audio">Audio call — অডিও কল</option>
                 <option value="video">Video call — ভিডিও কল</option>
@@ -255,6 +260,7 @@ export function AddMessageSheet({ onAdd, onClose }: { onAdd: (m: ChatMessage) =>
   const [read, setRead] = useState(true);
   const [image, setImage] = useState<string | undefined>(undefined);
   const [caption, setCaption] = useState("");
+  const [isVideo, setIsVideo] = useState(false);
   const [stickerId, setStickerId] = useState("love-heart");
   const [warn, setWarn] = useState("");
 
@@ -268,7 +274,7 @@ export function AddMessageSheet({ onAdd, onClose }: { onAdd: (m: ChatMessage) =>
     if (kind === "emoji") base.text = emoji;
     if (kind === "voice") { base.duration = duration; base.seed = Math.floor(Math.random() * 60) + 2; }
     if (kind === "call") { base.callType = callType; base.callDuration = callDuration; }
-    if (kind === "image") { base.image = image; base.caption = caption || undefined; }
+    if (kind === "image") { base.image = image; base.caption = caption || undefined; base.isVideo = isVideo; }
     if (kind === "sticker") {
       const s = findSticker(stickerId);
       base.stickerId = stickerId;
@@ -361,6 +367,10 @@ export function AddMessageSheet({ onAdd, onClose }: { onAdd: (m: ChatMessage) =>
             <Field label="ছবির নিচের লেখা (ঐচ্ছিক)">
               <input type="text" value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="ক্যাপশন লিখুন…" />
             </Field>
+            <label className="check-row">
+              <input type="checkbox" checked={isVideo} onChange={(e) => setIsVideo(e.target.checked)} />
+              <span>▶ ভিডিও প্লে আইকন দেখান (ছবির মাঝখানে)</span>
+            </label>
           </>
         )}
         {kind === "sticker" && (
@@ -371,8 +381,9 @@ export function AddMessageSheet({ onAdd, onClose }: { onAdd: (m: ChatMessage) =>
         {kind === "call" && (
           <>
             <Field label="কলের ধরন">
-              <select value={callType} onChange={(e) => { setCallType(e.target.value as CallType); setCallDuration(e.target.value === "missed" ? "Tap to call back" : e.target.value === "canceled" ? "Tap to call again" : "1 min 30 sec"); }}>
+              <select value={callType} onChange={(e) => { setCallType(e.target.value as CallType); setCallDuration(e.target.value === "missed" ? "Tap to call back" : e.target.value === "blocked" ? "Blocked from calling" : e.target.value === "canceled" ? "Tap to call again" : "1 min 30 sec"); }}>
                 <option value="missed">Missed (লাল)</option>
+                <option value="blocked">Blocked (লাল)</option>
                 <option value="canceled">Canceled</option>
                 <option value="audio">Audio call</option>
                 <option value="video">Video call</option>

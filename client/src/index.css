@@ -240,13 +240,14 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 .call-text{ flex:1; } .call-text .meta{ margin-top:1px; }
 
 .voice{ display:flex; align-items:center; gap:12px; min-width:min(230px,56vw); }
-.play{ width:clamp(42px,12vw,50px); height:clamp(42px,12vw,50px); border-radius:50%; background:#fff; border:none; cursor:pointer; flex:0 0 clamp(42px,12vw,50px); display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(0,0,0,.25); }
-.play .tri{ width:0; height:0; border-left:15px solid #222; border-top:9px solid transparent; border-bottom:9px solid transparent; margin-left:3px; }
-.play .pause{ display:none; gap:4px; } .play .pause i{ width:5px; height:16px; background:#222; display:block; }
+.voice-bubble.in{ background:#3a3a3a; color:#f2f2f2; }
+.play{ width:38px; height:38px; border-radius:50%; background:#fff; border:none; cursor:pointer; flex:0 0 38px; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+.play .tri{ width:0; height:0; border-left:12px solid #222; border-top:7px solid transparent; border-bottom:7px solid transparent; margin-left:2px; }
+.play .pause{ display:none; gap:3px; } .play .pause i{ width:4px; height:13px; background:#222; display:block; }
 .play.playing .tri{ display:none; } .play.playing .pause{ display:flex; }
 .voice-r{ flex:1; min-width:min(130px,32vw); }
-.wave{ display:flex; align-items:center; gap:2px; height:26px; overflow:hidden; }
-.wave i{ width:clamp(2px,0.7vw,2.6px); border-radius:2px; background:#9aa3ab; display:block; flex:0 0 auto; }
+.wave{ display:flex; align-items:center; gap:2px; height:24px; overflow:hidden; }
+.wave i{ width:3px; border-radius:2px; background:#9aa3ab; display:block; flex:0 0 auto; }
 .bubble.out .wave i{ background:#8fa9bd; }
 .wave i.played-in{ background:#444; } .wave i.played-out{ background:#1b7fb8; }
 .voice-r .dur{ font-size:13.5px; color:#777; margin-top:2px; }
@@ -366,8 +367,12 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 
 /* photo bubble */
 .photo-bubble{ padding:8px; }
+.photo-media{ position:relative; display:inline-block; }
 .photo-img{ width:min(260px,62vw); max-height:320px; object-fit:cover; border-radius:14px; display:block; }
 .photo-empty{ width:min(260px,62vw); height:150px; border-radius:14px; background:#e5e7eb; color:#888; display:flex; align-items:center; justify-content:center; font-size:15px; }
+.photo-play{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:52px; height:52px; border-radius:50%; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; }
+.photo-play .tri{ width:0; height:0; border-left:16px solid #fff; border-top:10px solid transparent; border-bottom:10px solid transparent; margin-left:4px; }
+.photo-time{ position:absolute; right:8px; bottom:8px; background:rgba(0,0,0,.55); color:#fff; font-size:12px; font-weight:600; padding:2px 9px; border-radius:999px; }
 .photo-cap{ font-size:15px; color:#222; margin-top:7px; padding:0 4px; white-space:pre-wrap; word-break:break-word; }
 .photo-edit{ display:flex; gap:12px; align-items:flex-start; }
 .photo-edit img{ width:120px; height:90px; object-fit:cover; border-radius:12px; border:1px solid #e5e7eb; }
@@ -611,3 +616,11 @@ body.pwa-standalone .list-screen{ border:none; border-radius:0; box-shadow:none;
   .imo-tabs{ padding-top:calc(10px + env(safe-area-inset-top,0px)); }
   .phone-screen, .list-screen{ border:none; border-radius:0; box-shadow:none; }
 }
+.me-diamond-badges{ display:inline-flex; gap:2px; align-items:center; flex:0 0 auto; }
+.qr-overlay{ position:fixed; inset:0; z-index:120; background:rgba(0,0,0,.82); display:flex; align-items:center; justify-content:center; padding:18px; }
+.qr-box{ width:min(420px,94vw); background:#111; border-radius:20px; padding:14px; color:#fff; }
+.qr-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.qr-video{ width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:14px; background:#000; display:block; }
+.qr-hint{ text-align:center; color:#ccc; font-size:14px; margin:10px 0 2px; }
+.qr-err{ text-align:center; color:#ffb4b4; font-size:14px; margin:10px 0 2px; line-height:1.5; }
+.qr-frame{ display:none; }

@@ -1,6 +1,6 @@
 export type MsgKind = "text" | "voice" | "call" | "emoji" | "image" | "sticker";
 export type ThemeMode = "light" | "dark";
-export type CallType = "missed" | "canceled" | "audio" | "video" | "incoming" | "outgoing";
+export type CallType = "missed" | "canceled" | "audio" | "video" | "incoming" | "outgoing" | "blocked";
 export type Direction = "in" | "out";
 
 export interface ChatMessage {
@@ -27,6 +27,8 @@ export interface ChatMessage {
   image?: string;
   /** Caption under photo (kind=image) */
   caption?: string;
+  /** Show a centered video play icon over the image (kind=image) */
+  isVideo?: boolean;
   /** Sticker id from STICKER_PACKS (kind=sticker) */
   stickerId?: string;
   stickerEmoji?: string;
@@ -155,6 +157,7 @@ export function seedState(): StudioState {
       m("call", "in", "2026-12-04", "9:16 PM", { callType: "missed", callDuration: "Tap to call back" }),
       m("voice", "out", "2026-12-04", "9:16 PM", { duration: 4, seed: 16 }),
       m("call", "in", "2026-12-04", "10:06 PM", { callType: "incoming", callDuration: "6 min 7 sec" }),
+      m("call", "in", "2026-12-04", "10:42 PM", { callType: "blocked", callDuration: "Blocked from calling" }),
       m("voice", "out", "2026-12-07", "9:21 PM", { duration: 2, seed: 21 }),
       m("voice", "out", "2026-12-07", "9:21 PM", { duration: 4, seed: 34 }),
       m("call", "out", "2026-12-07", "9:21 PM", { callType: "outgoing", callDuration: "0 min" }),
@@ -207,7 +210,7 @@ export function seedState(): StudioState {
     version: 2,
     theme: "light",
     editMode: false,
-    myName: "আমি",
+    myName: "Busaba Lamai",
     imoId: "imoid_U02XmUzxt4",
     phone: "646012961",
     contacts,
@@ -305,6 +308,7 @@ export function lastMessagePreview(c: Contact): string {
     video: "Video call",
     incoming: "Audio call",
     outgoing: "Audio call",
+    blocked: "Blocked from calling",
   };
   return `📞 ${map[last.callType || "audio"]}`;
 }

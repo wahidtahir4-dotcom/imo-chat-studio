@@ -59,11 +59,29 @@ for now; accounts/cloud are a later business phase.
     top-left avatar. A blue search icon
     on the right that expands a search field filtering the list.
   - Settings access stays available without breaking the Imo look:
-    reached from the top-left avatar (Me page) or the chat ⋮ menu.
+   reached from the top-left avatar (Me page). Edit mode is toggled
+   only from the Me page studio tools (Settings/Functions) — never
+   from inside a chat; the chat ⋮ menu only shows add/edit actions
+   while edit mode is already on.
 - Edit controls stay hidden by default (per earlier requirement):
   the "+" adds a contact only in edit mode; in normal view it opens
   the popup menu above. No edit toolbar/FAB in normal view.
 - Dark mode must restyle the whole first page.
+
+## Home / Chats / Calls / People (2026-12-26 refinement)
+- No relation pills anywhere on the home tabs: Chats shows only a
+  small blue star/pin (relation in its tooltip), People shows no
+  relation marker at all.
+- Story row: leftmost own-avatar "+ Story" tile with a blue "+" badge
+  at the bottom-right corner.
+- Bottom "+" opens the 4-option popup (New Group, New Contacts,
+  Scan QR code, More) in normal view; "Scan QR code" opens a real
+  camera scanner (getUserMedia + jsQR) that toasts the decoded text.
+  In edit mode it still adds a new contact.
+- Calls grouping: same contact/date/type/direction within 30 minutes
+  merge into one row with a count like (7). Missed and Blocked calls
+  show the name and arrow in red; blocked rows read
+  "Blocked from calling · <date label>".
 
 ## Chat screen
 - Unchanged Imo-style chat: header (back, name/status, audio/video
@@ -72,8 +90,18 @@ for now; accounts/cloud are a later business phase.
   is toggled only from the Me page's top-right sun/moon icon (and
   the studio tools row there).
 - Incoming voice messages render with the incoming dark style
-  (direction is authoritative; never the outgoing blue bubble).
-  The voice play button is a white circle with a dark triangle/pause.
+  (direction is authoritative; never the outgoing blue bubble) —
+  dark gray bubble in both light and dark mode.
+  The voice play button is a white 38px circle with a dark
+  triangle/pause; waveform bars are ~3px wide in a 24px-high strip.
+  No heart/love reaction icon next to bubbles.
+- Photo/video messages: the time pill sits inside the bottom-right
+  corner of the media (dark translucent pill, white text), and an
+  optional centered play icon marks video media (editor checkbox).
+- The white circular scroll-down (⌄) button is hidden by default
+  and appears only after the user scrolls up away from the bottom.
+- No palette (🎨) icon inside the message input box; the sticker
+  panel is still reachable from the editor (add-message sheet).
 - The dashed editing outline appears only in edit mode on hover;
   call cards have no border in normal view.
 - Quick reply is a slim Imo-style bar (💎, Ok, ?, 😊, Hello, …)
@@ -83,9 +111,14 @@ for now; accounts/cloud are a later business phase.
 - Messages are sorted chronologically by date then time; saving a
   message with a chosen date/time places it at that exact position.
 
+## Me page (2026-12-26 refinement)
+- Default profile name is "Busaba Lamai" (editable inline, saved).
+- "My Diamonds" row shows five small blue diamond badges on the
+  right before the chevron.
+
 ## Editing (edit mode only)
-- Edit mode is a persisted setting, toggled from Settings or the
-  chat ⋮ menu. In edit mode: tap a message to edit it, tap the name
+- Edit mode is a persisted setting, toggled only from the Me page
+  studio tools. In edit mode: tap a message to edit it, tap the name
   to edit the contact, "+" button adds a message, first-page "+"
   adds a contact. Date and time use native pickers; the stored
   display format stays "h:mm AM/PM" so chronological sorting is

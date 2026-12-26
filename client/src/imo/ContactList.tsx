@@ -38,7 +38,7 @@ function PhoneGlyph({ size = 26, color = "#00a2ff" }: { size?: number; color?: s
 
 export default function ContactList({
   contacts, myName, myAvatar,
-  onOpen, onAdd, onOpenSettings, editMode, onInstall, canInstall, onToast,
+  onOpen, onAdd, onOpenSettings, editMode, onInstall, canInstall, onToast, onScanQR,
 }: {
   contacts: Contact[];
   myName: string;
@@ -50,6 +50,7 @@ export default function ContactList({
   onInstall?: () => void;
   canInstall?: boolean;
   onToast?: (msg: string) => void;
+  onScanQR?: () => void;
 }) {
   const [q, setQ] = useState("");
   const [showSearch, setShowSearch] = useState(false);
@@ -86,7 +87,7 @@ export default function ContactList({
     setPlusOpen(false);
     if (label === "New Contacts") onAdd();
     else if (label === "New Group") onToast?.("👥 New Group — এই ডেমোতে গ্রুপ নেই");
-    else if (label === "Scan QR code") onToast?.("📷 Scan QR code — এই ডেমোতে ক্যামেরা নেই");
+    else if (label === "Scan QR code") onScanQR?.();
     else onToast?.("••• More — এই ডেমোতে অতিরিক্ত মেনু নেই");
   };
 
@@ -272,7 +273,7 @@ export default function ContactList({
           </div>
           <div className="contact-list imo-list">
             {shownCalls.map((r: CallRow) => {
-              const missed = r.callType === "missed";
+              const missed = r.callType === "missed" || r.callType === "blocked";
               const video = r.callType === "video";
               return (
                 <div
@@ -290,7 +291,7 @@ export default function ContactList({
                     </div>
                     <div className="call-sub">
                       <span className={`call-arrow${missed ? " in" : " out"}`}>{missed ? "↙" : "↗"}</span>
-                      {callDateLabel(r.date, r.time)}
+                      {r.callType === "blocked" ? `Blocked from calling · ${callDateLabel(r.date, r.time)}` : callDateLabel(r.date, r.time)}
                     </div>
                   </div>
                   <span className="call-side-ic" aria-hidden>
@@ -372,7 +373,6 @@ export default function ContactList({
                 <div className="c-info">
                   <div className="c-top">
                     <strong>{c.name}</strong>
-                    {c.relation && <span className="rel">{c.relation}</span>}
                   </div>
                   <div className="c-prev">{c.lastSeen || c.statusText}</div>
                 </div>

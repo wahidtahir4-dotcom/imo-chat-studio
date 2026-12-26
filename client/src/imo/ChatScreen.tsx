@@ -12,6 +12,7 @@ function callTitle(m: ChatMessage): string {
     case "missed": return "Missed Audio Call";
     case "canceled": return "Canceled";
     case "video": return "Video call";
+    case "blocked": return "Blocked from calling";
     default: return "Audio call";
   }
 }
@@ -83,13 +84,16 @@ function Bubble({
   } else if (m.kind === "image") {
     body = (
       <div className={`bubble ${out ? "out" : ""} photo-bubble`}>
-        {m.image ? (
-          <img className="photo-img" src={m.image} alt={m.caption || "ছবি"} />
-        ) : (
-          <div className="photo-empty">🖼️ ছবি নেই</div>
-        )}
+        <div className="photo-media">
+          {m.image ? (
+            <img className="photo-img" src={m.image} alt={m.caption || "ছবি"} />
+          ) : (
+            <div className="photo-empty">🖼️ ছবি নেই</div>
+          )}
+          {m.isVideo && <span className="photo-play" aria-hidden><span className="tri" /></span>}
+          <span className="photo-time">{m.time}</span>
+        </div>
         {m.caption && <div className="photo-cap">{m.caption}</div>}
-        {meta}
       </div>
     );
   } else if (m.kind === "sticker") {
@@ -141,7 +145,6 @@ function Bubble({
       {!out && avatarEl}
       {body}
       {out && avatarEl}
-      {!out && <div className="heart">♡</div>}
     </div>
   );
 }
@@ -149,7 +152,7 @@ function Bubble({
 export default function ChatScreen({
   contact, myAvatar, myName,
   onBack, onEditContact, onEditMessage, editMode, onSendQuick, onSendSticker, scrollSignal,
-  onToggleEditMode, onAddMessage,
+  onAddMessage,
 }: {
   contact: Contact;
   myAvatar?: string;
@@ -161,7 +164,6 @@ export default function ChatScreen({
   onSendQuick: (emoji: string) => void;
   onSendSticker: (stickerId: string) => void;
   scrollSignal: number;
-  onToggleEditMode?: () => void;
   onAddMessage?: () => void;
 }) {
   const chatRef = useRef<HTMLDivElement>(null);
@@ -169,17 +171,25 @@ export default function ChatScreen({
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [showStickers, setShowStickers] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [awayFromBottom, setAwayFromBottom] = useState(false);
 
   useEffect(() => {
     const el = chatRef.current;
     if (el) el.scrollTop = el.scrollHeight;
     setMenuOpen(false);
+    setAwayFromBottom(false);
   }, [contact.id]);
 
   useEffect(() => {
     const el = chatRef.current;
     if (el && scrollSignal > 0) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [scrollSignal]);
+
+  const handleScroll = () => {
+    const el = chatRef.current;
+    if (!el) return;
+    setAwayFromBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 120);
+  };
 
   const handlePlay = (id: string) => setPlayingId((p) => (p === id ? null : id));
 
@@ -218,9 +228,6 @@ export default function ChatScreen({
           <>
             <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />
             <div className="more-menu" role="menu">
-              <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onToggleEditMode?.(); }}>
-                {editMode ? "✏️ এডিট মোড বন্ধ করুন" : "✏️ এডিট মোড চালু করুন"}
-              </button>
               {editMode && onAddMessage && (
                 <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onAddMessage(); }}>
                   ➕ মেসেজ যোগ করুন
@@ -237,7 +244,7 @@ export default function ChatScreen({
       </div>
 
       {/* chat */}
-      <div className="chat" ref={chatRef}>
+      <div className="chat" ref={chatRef} onScroll={handleScroll}>
         {groups.map((g) => (
           <div key={g.date} className="contents">
             <div className="date-pill">{fmtDatePill(g.date)}</div>
@@ -261,6 +268,7 @@ export default function ChatScreen({
         )}
       </div>
 
+      {awayFromBottom && (
       <button
         type="button"
         className="scroll-down"
@@ -269,6 +277,7 @@ export default function ChatScreen({
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#222" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 9l7 7 7-7" /></svg>
       </button>
+      )}
 
       {/* quick reply bar (Imo-style slim bar) */}
       <div className="quick">
@@ -280,7 +289,7 @@ export default function ChatScreen({
       {showStickers && (
         <div className="sticker-panel">
           <div className="sticker-panel-head">
-            <strong>🎨 স্টিকার পাঠান</strong>
+            <strong>স্টিকার পাঠান</strong>
             <button type="button" className="sheet-x" onClick={() => setShowStickers(false)} aria-label="বন্ধ">✕</button>
           </div>
           {STICKER_PACKS.map((pack) => (
@@ -317,7 +326,6 @@ export default function ChatScreen({
             placeholder="Message"
             aria-label="Message"
           />
-          <button type="button" className="mini-icon-btn" aria-label="স্টিকার পাঠান" onClick={() => setShowStickers((v) => !v)}>🎨</button>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="5" width="18" height="15" rx="3" /><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none" /><path d="M3 17l5-4 4 3.5L16 13l5 4" strokeLinejoin="round" /></svg>
           <button type="button" className="plus-btn" aria-label={editMode ? "মেসেজ যোগ করুন" : "More options"} onClick={editMode ? onAddMessage : undefined}>+</button>
         </div>
