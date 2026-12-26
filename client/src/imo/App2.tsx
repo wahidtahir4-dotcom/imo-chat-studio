@@ -225,6 +225,19 @@ export default function ImoStudio() {
     setScrollSignal((n) => n + 1);
   };
 
+  const sendText = (value: string) => {
+    const text = value.trim();
+    if (!active || !text) return;
+    const m: ChatMessage = {
+      id: uid(), kind: "text", dir: "out",
+      date: todayISO(),
+      time: new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toUpperCase(),
+      text, read: true,
+    };
+    patchContact(active.id, (c) => ({ ...c, messages: [...c.messages, m] }));
+    setScrollSignal((n) => n + 1);
+  };
+
   const exportJSON = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -325,6 +338,7 @@ export default function ImoStudio() {
             onEditMessage={(id) => { if (editMode) setEditingMsgId(id); }}
             editMode={editMode}
             onSendQuick={sendQuickEmoji}
+            onSendText={sendText}
             onSendSticker={sendSticker}
             scrollSignal={scrollSignal}
             onAddMessage={() => setShowAdd(true)}

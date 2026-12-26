@@ -83,7 +83,7 @@ function Bubble({
     );
   } else if (m.kind === "image") {
     body = (
-      <div className={`bubble ${out ? "out" : ""} photo-bubble`}>
+      <div className="photo-bubble">
         <div className="photo-media">
           {m.image ? (
             <img className="photo-img" src={m.image} alt={m.caption || "ছবি"} />
@@ -151,7 +151,7 @@ function Bubble({
 
 export default function ChatScreen({
   contact, myAvatar, myName,
-  onBack, onEditContact, onEditMessage, editMode, onSendQuick, onSendSticker, scrollSignal,
+  onBack, onEditContact, onEditMessage, editMode, onSendQuick, onSendText, onSendSticker, scrollSignal,
   onAddMessage,
 }: {
   contact: Contact;
@@ -162,6 +162,7 @@ export default function ChatScreen({
   onEditMessage: (id: string) => void;
   editMode: boolean;
   onSendQuick: (emoji: string) => void;
+  onSendText: (text: string) => void;
   onSendSticker: (stickerId: string) => void;
   scrollSignal: number;
   onAddMessage?: () => void;
@@ -192,6 +193,13 @@ export default function ChatScreen({
   };
 
   const handlePlay = (id: string) => setPlayingId((p) => (p === id ? null : id));
+
+  const canSend = draft.trim().length > 0;
+  const handleSend = () => {
+    if (!canSend) return;
+    onSendText(draft);
+    setDraft("");
+  };
 
   // group messages by date (chronological order)
   const sortedMessages = sortMessages(contact.messages);
@@ -323,15 +331,22 @@ export default function ChatScreen({
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }}
             placeholder="Message"
             aria-label="Message"
           />
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="5" width="18" height="15" rx="3" /><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none" /><path d="M3 17l5-4 4 3.5L16 13l5 4" strokeLinejoin="round" /></svg>
           <button type="button" className="plus-btn" aria-label={editMode ? "মেসেজ যোগ করুন" : "More options"} onClick={editMode ? onAddMessage : undefined}>+</button>
         </div>
-        <button type="button" className="mic-btn" aria-label="Voice message">
-          <svg width="27" height="27" viewBox="0 0 24 24" fill="#fff"><rect x="9" y="2.5" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0h-2a4.5 4.5 0 0 1-9 0h-2zM11 17.5h2V21h-2z" /></svg>
-        </button>
+        {canSend ? (
+          <button type="button" className="mic-btn send-btn" aria-label="Send" onClick={handleSend}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden><path d="M3.4 20.4l17.8-7.5c.8-.3.8-1.4 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z" /></svg>
+          </button>
+        ) : (
+          <button type="button" className="mic-btn" aria-label="Voice message">
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="#fff"><rect x="9" y="2.5" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0h-2a4.5 4.5 0 0 1-9 0h-2zM11 17.5h2V21h-2z" /></svg>
+          </button>
+        )}
       </div>
     </div>
   );

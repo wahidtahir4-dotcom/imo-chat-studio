@@ -98,6 +98,13 @@ for now; accounts/cloud are a later business phase.
 - Photo/video messages: the time pill sits inside the bottom-right
   corner of the media (dark translucent pill, white text), and an
   optional centered play icon marks video media (editor checkbox).
+  Image bubbles have NO frame: no background, padding or border
+  around the photo — the image sits directly on the chat background
+  like real Imo (caption, if any, below the image).
+- Typing in the message input swaps the blue mic button for a Send
+  button as soon as the trimmed text is non-empty (in normal view
+  too, not only edit mode); Send appends the text as an outgoing
+  message and clears the box. Enter also sends. Empty box = mic.
 - The white circular scroll-down (⌄) button is hidden by default
   and appears only after the user scrolls up away from the bottom.
 - No palette (🎨) icon inside the message input box; the sticker
