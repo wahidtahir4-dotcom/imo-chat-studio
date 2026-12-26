@@ -4,7 +4,7 @@ import type { CallType } from "./types";
 export function Waveform({ seed = 3, played = false, out = false }: { seed?: number; played?: boolean; out?: boolean }) {
   const bars = useMemo(() => {
     const arr: number[] = [];
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < 42; i++) {
       const v = Math.abs(Math.sin(seed * 1.7 + i * 0.55)) * 0.7 + Math.abs(Math.cos(i * 1.3 + seed)) * 0.3;
       arr.push(Math.max(4, Math.round(v * 22)));
     }

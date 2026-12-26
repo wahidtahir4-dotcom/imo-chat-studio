@@ -19,7 +19,7 @@ function callTitle(m: ChatMessage): string {
 }
 
 function Bubble({
-  m, contact, myAvatar, myName, onEdit, editing, playing, onPlay,
+  m, contact, myAvatar, myName, onEdit, editing, playing, onPlay, seenAvatar,
 }: {
   m: ChatMessage;
   contact: Contact;
@@ -29,12 +29,13 @@ function Bubble({
   editing: boolean;
   playing: boolean;
   onPlay: (id: string) => void;
+  seenAvatar?: boolean;
 }) {
   const out = m.dir === "out";
   const meta = (
     <span className="meta">
       <span className="time">{m.time}</span>
-      {out && m.read && <span className="read" />}
+      {out && <span className="read" />}
     </span>
   );
 
@@ -61,8 +62,10 @@ function Bubble({
           </button>
           <div className="voice-r">
             <Waveform seed={m.seed || 3} played={playing} out={out} />
-            <div className="dur">{fmtDur(m.duration)}</div>
-            {meta}
+            <div className="voice-bottom">
+              <span className="dur">{fmtDur(m.duration)}</span>
+              {meta}
+            </div>
           </div>
         </div>
       </div>
@@ -147,7 +150,7 @@ function Bubble({
     >
       {!out && avatarEl}
       {body}
-      {out && avatarEl}
+      {out && seenAvatar && avatarEl}
       {!out && <div className="heart" aria-hidden>♡</div>}
     </div>
   );
@@ -207,6 +210,7 @@ export default function ChatScreen({
 
   // group messages by date (chronological order)
   const sortedMessages = sortMessages(contact.messages);
+  const lastSeenId = [...sortedMessages].reverse().find((x) => x.dir === "out" && x.read)?.id;
   const groups: { date: string; items: ChatMessage[] }[] = [];
   for (const msg of sortedMessages) {
     const g = groups.find((x) => x.date === msg.date);
@@ -271,6 +275,7 @@ export default function ChatScreen({
                 editing={editMode}
                 playing={playingId === msg.id}
                 onPlay={handlePlay}
+                seenAvatar={msg.id === lastSeenId}
               />
             ))}
           </div>
