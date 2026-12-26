@@ -1,6 +1,6 @@
 export type MsgKind = "text" | "voice" | "call" | "emoji" | "image" | "sticker";
 export type ThemeMode = "light" | "dark";
-export type CallType = "missed" | "canceled" | "audio" | "video" | "incoming" | "outgoing" | "blocked";
+export type CallType = "missed" | "canceled" | "unanswered" | "audio" | "video" | "incoming" | "outgoing" | "blocked";
 export type Direction = "in" | "out";
 
 export interface ChatMessage {

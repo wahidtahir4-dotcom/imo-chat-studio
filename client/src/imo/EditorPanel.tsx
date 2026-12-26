@@ -218,6 +218,7 @@ export function MessageEditor({
                 <option value="missed">Missed (লাল) — মিসড কল</option>
                 <option value="blocked">Blocked (লাল) — Blocked from calling</option>
                 <option value="canceled">Canceled — বাতিল</option>
+                <option value="unanswered">Unanswered — উত্তর হয়নি</option>
                 <option value="audio">Audio call — অডিও কল</option>
                 <option value="video">Video call — ভিডিও কল</option>
                 <option value="incoming">Incoming — আসছে</option>
@@ -381,10 +382,11 @@ export function AddMessageSheet({ onAdd, onClose }: { onAdd: (m: ChatMessage) =>
         {kind === "call" && (
           <>
             <Field label="কলের ধরন">
-              <select value={callType} onChange={(e) => { setCallType(e.target.value as CallType); setCallDuration(e.target.value === "missed" ? "Tap to call back" : e.target.value === "blocked" ? "Blocked from calling" : e.target.value === "canceled" ? "Tap to call again" : "1 min 30 sec"); }}>
+              <select value={callType} onChange={(e) => { setCallType(e.target.value as CallType); setCallDuration(e.target.value === "missed" ? "Tap to call back" : e.target.value === "blocked" ? "Blocked from calling" : e.target.value === "canceled" || e.target.value === "unanswered" ? "Tap to call again" : "1 min 30 sec"); }}>
                 <option value="missed">Missed (লাল)</option>
                 <option value="blocked">Blocked (লাল)</option>
                 <option value="canceled">Canceled</option>
+                <option value="unanswered">Unanswered</option>
                 <option value="audio">Audio call</option>
                 <option value="video">Video call</option>
                 <option value="incoming">Incoming</option>

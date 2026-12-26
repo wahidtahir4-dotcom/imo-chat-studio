@@ -11,6 +11,7 @@ function callTitle(m: ChatMessage): string {
   switch (m.callType) {
     case "missed": return "Missed Audio Call";
     case "canceled": return "Canceled";
+    case "unanswered": return "Unanswered";
     case "video": return "Video call";
     case "blocked": return "Blocked from calling";
     default: return "Audio call";

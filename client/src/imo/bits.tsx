@@ -40,7 +40,14 @@ export function CallIcon({ type, size = 30 }: { type: CallType; size?: number })
   const incomingLike = missed || type === "incoming";
   return (
     <svg width={size} height={size} viewBox="0 0 32 32">
-      {missed ? (
+      {type === "unanswered" || type === "canceled" ? (
+        <>
+          <g transform="translate(6.4,5.2) scale(0.9)">
+            <path fill="#111" d={PHONE} />
+            <path d="M15 4l5 0 0 5M20 4l-5 5" stroke="#111" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </>
+      ) : missed ? (
         <>
           <g transform="translate(6.4,5.2) scale(0.9)">
             <path fill={color} d={PHONE} />
