@@ -5,6 +5,8 @@ import { CallIcon, ContactAvatar, MyAvatar, Waveform } from "./bits";
 
 const QUICK = ["🎁", "💋", "🌹", "❤️", "😭", "😆", "💕"];
 
+const QUICK_BAR = ["💎", "Ok", "?", "😊", "Hello", "❤️", "👍", "🙏"];
+
 function callTitle(m: ChatMessage): string {
   switch (m.callType) {
     case "missed": return "Missed Audio Call";
@@ -44,7 +46,7 @@ function Bubble({
     );
   } else if (m.kind === "voice") {
     body = (
-      <div className={`bubble ${out ? "out" : ""}`}>
+      <div className={`bubble voice-bubble ${out ? "out" : "in"}`}>
         <div className="voice">
           <button
             type="button"
@@ -268,10 +270,10 @@ export default function ChatScreen({
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#222" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 9l7 7 7-7" /></svg>
       </button>
 
-      {/* quick emoji */}
+      {/* quick reply bar (Imo-style slim bar) */}
       <div className="quick">
-        {QUICK.map((e) => (
-          <button key={e} type="button" className="q" onClick={() => onSendQuick(e)}>{e}</button>
+        {QUICK_BAR.map((item) => (
+          <button key={item} type="button" className="q" onClick={() => onSendQuick(item)}>{item}</button>
         ))}
       </div>
 

@@ -243,6 +243,26 @@ export function nowTime(): string {
   return `${h}:${String(d.getMinutes()).padStart(2, "0")} ${ap}`;
 }
 
+/** Display time "10:10 PM" -> native <input type=time> value "22:10". */
+export function displayTo24h(t?: string): string {
+  if (!t) return "12:00";
+  const mins = timeToMinutes(t);
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+/** Native <input type=time> value "22:10" -> display time "10:10 PM". Empty -> "". */
+export function h24ToDisplay(v: string): string {
+  if (!v) return "";
+  const [hStr, mStr] = v.split(":");
+  let h = Number(hStr);
+  if (Number.isNaN(h)) return "";
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${h}:${String(Number(mStr || 0)).padStart(2, "0")} ${ap}`;
+}
+
 /** Parse a message time like "10:10 PM" into minutes of day (0-1439). Unparseable -> 0. */
 export function timeToMinutes(t?: string): number {
   if (!t) return 0;
@@ -304,8 +324,10 @@ export interface CallRow {
 
 /**
  * Build the Calls-tab history from every contact's call messages,
- * newest first. Consecutive calls with the same contact, date and
- * time are grouped into one row with a count, like real Imo.
+ * newest first. Calls with the same contact, date, type and direction
+ * that happen close together (within 30 minutes of the previous call
+ * in the group) are grouped into one row with a count like (7),
+ * like real Imo.
  */
 export function collectCalls(contacts: Contact[]): CallRow[] {
   const all: (ChatMessage & { contact: Contact })[] = [];
@@ -324,17 +346,20 @@ export function collectCalls(contacts: Contact[]): CallRow[] {
     .map((x) => x.msg);
 
   const rows: CallRow[] = [];
+  const lastMins: number[] = [];
   for (const msg of sorted) {
     const prev = rows[rows.length - 1];
+    const mins = timeToMinutes(msg.time);
     if (
       prev &&
       prev.contactId === msg.contact.id &&
       prev.date === msg.date &&
-      prev.time === msg.time &&
       prev.callType === (msg.callType || "audio") &&
-      prev.dir === msg.dir
+      prev.dir === msg.dir &&
+      Math.abs(lastMins[lastMins.length - 1] - mins) <= 30
     ) {
       prev.count += 1;
+      lastMins[lastMins.length - 1] = mins;
     } else {
       rows.push({
         key: msg.id,
@@ -347,6 +372,7 @@ export function collectCalls(contacts: Contact[]): CallRow[] {
         dir: msg.dir,
         count: 1,
       });
+      lastMins.push(mins);
     }
   }
   return rows;

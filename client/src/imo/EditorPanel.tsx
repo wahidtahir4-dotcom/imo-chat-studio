@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CallType, ChatMessage, Contact, MsgKind } from "./types";
-import { findSticker, nowTime, STICKER_PACKS, todayISO, uid } from "./types";
+import { displayTo24h, findSticker, h24ToDisplay, nowTime, STICKER_PACKS, todayISO, uid } from "./types";
 
 const EMOJIS = ["😊", "😂", "❤️", "🙏", "😭", "😆", "🌹", "🎁", "💋", "💕", "👍", "🔥"];
 
@@ -120,8 +120,12 @@ export function MessageEditor({
           <Field label="তারিখ">
             <input type="date" value={draft.date} onChange={(e) => set({ date: e.target.value })} />
           </Field>
-          <Field label="সময় (যেমন 10:10 PM)">
-            <input type="text" value={draft.time} onChange={(e) => set({ time: e.target.value })} placeholder="10:10 PM" />
+          <Field label="সময়">
+            <input
+              type="time"
+              value={displayTo24h(draft.time)}
+              onChange={(e) => set({ time: h24ToDisplay(e.target.value) || draft.time })}
+            />
           </Field>
         </div>
         <p className="hint" style={{ marginTop: -4 }}>💾 সেভ করলে মেসেজটি নিজে থেকে ঠিক এই তারিখ ও সময়ের জায়গায় গিয়ে বসবে।</p>
@@ -300,7 +304,11 @@ export function AddMessageSheet({ onAdd, onClose }: { onAdd: (m: ChatMessage) =>
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
           <Field label="সময়">
-            <input type="text" value={time} onChange={(e) => setTime(e.target.value)} placeholder="10:10 PM" />
+            <input
+              type="time"
+              value={displayTo24h(time)}
+              onChange={(e) => setTime(h24ToDisplay(e.target.value) || time)}
+            />
           </Field>
         </div>
         <p className="hint" style={{ marginTop: -4 }}>💾 যোগ করলে মেসেজটি নিজে থেকে ঠিক এই তারিখ ও সময়ের জায়গায় গিয়ে বসবে।</p>

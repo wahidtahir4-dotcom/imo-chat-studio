@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MyAvatar } from "./bits";
 import { fileToDataURL } from "./EditorPanel";
 
@@ -112,7 +112,7 @@ function HelpIcon() {
 
 export default function MePage({
   myName, myAvatar, imoId, phone, dark,
-  onClose, onToggleDark, onAvatarChange,
+  onClose, onToggleDark, onAvatarChange, onProfileChange,
   onSwitchAccount, onSecurity, onSettings, onDiamonds, onPremium, onFiles, onIBubble, onShare, onHelp,
   editMode, onToggleEditMode, onInstall, onExport, onImportFile, onReset,
 }: {
@@ -124,6 +124,7 @@ export default function MePage({
   onClose: () => void;
   onToggleDark: () => void;
   onAvatarChange: (url?: string) => void;
+  onProfileChange: (p: { myName: string; imoId: string; phone: string }) => void;
   onSwitchAccount: () => void;
   onSecurity: () => void;
   onSettings: () => void;
@@ -141,6 +142,27 @@ export default function MePage({
   onReset: () => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [draftName, setDraftName] = useState(myName);
+  const [draftId, setDraftId] = useState(imoId);
+  const [draftPhone, setDraftPhone] = useState(phone);
+
+  useEffect(() => {
+    if (!editingProfile) {
+      setDraftName(myName);
+      setDraftId(imoId);
+      setDraftPhone(phone);
+    }
+  }, [editingProfile, myName, imoId, phone]);
+
+  const saveProfile = () => {
+    onProfileChange({
+      myName: draftName.trim() || myName,
+      imoId: draftId.trim() || imoId,
+      phone: draftPhone.trim() || phone,
+    });
+    setEditingProfile(false);
+  };
 
   const row = (
     icon: React.ReactNode,
@@ -205,16 +227,49 @@ export default function MePage({
             }}
           />
           <div className="me-profile-info">
-            <div className="me-name">{myName}</div>
-            <div className="me-sub">imo ID: {imoId}</div>
-            <div className="me-sub">
-              Phone: {phone}
-              <svg className="me-verified" width="16" height="16" viewBox="0 0 24 24" fill="#00a2ff" aria-hidden>
-                <path d="M12 2l2.4 2 3.1-.3 1 3 2.9 1.1-1.2 2.9 1.2 2.9-2.9 1.1-1 3-3.1-.3-2.4 2-2.4-2-3.1.3-1-3L2.6 13.6 3.8 10.7 2.6 7.8 5.5 6.7l1-3 3.1.3L12 2zm-1.2 13.6l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z" />
-              </svg>
-            </div>
+            {editingProfile ? (
+              <>
+                <label className="me-edit-field">
+                  <span>নাম</span>
+                  <input value={draftName} onChange={(e) => setDraftName(e.target.value)} placeholder="আমার নাম" />
+                </label>
+                <label className="me-edit-field">
+                  <span>imo ID</span>
+                  <input value={draftId} onChange={(e) => setDraftId(e.target.value)} placeholder="imoid_..." />
+                </label>
+                <label className="me-edit-field">
+                  <span>Phone</span>
+                  <input value={draftPhone} onChange={(e) => setDraftPhone(e.target.value)} placeholder="ফোন নম্বর" inputMode="tel" />
+                </label>
+                <div className="me-edit-actions">
+                  <button type="button" className="btn-soft" onClick={() => setEditingProfile(false)}>বাতিল</button>
+                  <button type="button" className="btn-primary me-save-btn" onClick={saveProfile}>সেভ করুন</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="me-name">{myName}</div>
+                <div className="me-sub">imo ID: {imoId}</div>
+                <div className="me-sub">
+                  Phone: {phone}
+                  <svg className="me-verified" width="16" height="16" viewBox="0 0 24 24" fill="#00a2ff" aria-hidden>
+                    <path d="M12 2l2.4 2 3.1-.3 1 3 2.9 1.1-1.2 2.9 1.2 2.9-2.9 1.1-1 3-3.1-.3-2.4-2-2.4-2-3.1.3-1-3L2.6 13.6 3.8 10.7 2.6 7.8 5.5 6.7l1-3 3.1.3L12 2zm-1.2 13.6l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z" />
+                  </svg>
+                </div>
+              </>
+            )}
           </div>
-          <span className="me-profile-chev"><Chevron /></span>
+          {!editingProfile && (
+            <button
+              type="button"
+              className="me-profile-chev me-edit-btn"
+              onClick={() => setEditingProfile(true)}
+              aria-label="নাম, imo ID ও ফোন এডিট করুন"
+              title="নাম / imo ID / ফোন এডিট করুন"
+            >
+              <Chevron />
+            </button>
+          )}
         </div>
 
         <div className="me-group">

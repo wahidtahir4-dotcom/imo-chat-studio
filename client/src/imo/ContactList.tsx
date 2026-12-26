@@ -38,7 +38,7 @@ function PhoneGlyph({ size = 26, color = "#00a2ff" }: { size?: number; color?: s
 
 export default function ContactList({
   contacts, myName, myAvatar,
-  onOpen, onAdd, onOpenSettings, editMode, onInstall, canInstall,
+  onOpen, onAdd, onOpenSettings, editMode, onInstall, canInstall, onToast,
 }: {
   contacts: Contact[];
   myName: string;
@@ -49,11 +49,13 @@ export default function ContactList({
   editMode?: boolean;
   onInstall?: () => void;
   canInstall?: boolean;
+  onToast?: (msg: string) => void;
 }) {
   const [q, setQ] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const [tab, setTab] = useState<HomeTab>("chats");
   const [callFilter, setCallFilter] = useState<CallFilter>("all");
+  const [plusOpen, setPlusOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(
@@ -77,7 +79,15 @@ export default function ContactList({
 
   const onPlus = () => {
     if (editMode) onAdd();
-    else onOpenSettings();
+    else setPlusOpen((v) => !v);
+  };
+
+  const plusAction = (label: string) => {
+    setPlusOpen(false);
+    if (label === "New Contacts") onAdd();
+    else if (label === "New Group") onToast?.("👥 New Group — এই ডেমোতে গ্রুপ নেই");
+    else if (label === "Scan QR code") onToast?.("📷 Scan QR code — এই ডেমোতে ক্যামেরা নেই");
+    else onToast?.("••• More — এই ডেমোতে অতিরিক্ত মেনু নেই");
   };
 
   return (
@@ -138,6 +148,18 @@ export default function ContactList({
       {/* Story row */}
       {tab === "chats" && (
       <div className="story-row">
+        <button
+          type="button"
+          className="story-item"
+          onClick={() => onToast?.("📷 Story — এই ডেমোতে স্টোরি আপলোড নেই")}
+          title="Story যোগ করুন"
+        >
+          <span className="story-av story-own">
+            <MyAvatar src={myAvatar} name={myName} />
+            <span className="story-plus">+</span>
+          </span>
+          <span className="story-name">+ Story</span>
+        </button>
         {contacts.map((c) => {
           const n = unreadCount(c);
           return (
@@ -183,7 +205,13 @@ export default function ContactList({
             <div className="c-info">
               <div className="c-top">
                 <strong>{c.name}</strong>
-                {c.relation && <span className="rel">{c.relation}</span>}
+                {c.relation && (
+                  <span className="pin-ic" title={c.relation} aria-label={c.relation}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="#00a2ff" aria-hidden>
+                      <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z" />
+                    </svg>
+                  </span>
+                )}
                 <span className="c-time">{listTimeLabel(c)}</span>
               </div>
               <div className="c-prev">{lastMessagePreview(c)}</div>
@@ -300,15 +328,36 @@ export default function ContactList({
               </span>
               <span>New Contacts</span>
             </button>
+            <button type="button" className="people-action" onClick={() => onToast?.("👥 New Group — এই ডেমোতে গ্রুপ নেই")}>
+              <span className="people-action-ic">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#00a2ff" aria-hidden>
+                  <circle cx="9" cy="8.5" r="3.2" />
+                  <path d="M2.8 19.5c.8-3.2 3.1-5 6.2-5s5.4 1.8 6.2 5H2.8z" />
+                  <circle cx="17" cy="9.5" r="2.6" />
+                  <path d="M16.4 14.7c2.4.3 4.1 1.9 4.8 4.8h-4.4" />
+                </svg>
+              </span>
+              <span>New Group</span>
+            </button>
             <button type="button" className="people-action" onClick={() => setTab("calls")}>
               <span className="people-action-ic">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="#00a2ff" aria-hidden>
-                  <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3-.6 3.6-.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" />
+                  <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1-.4 2.3-.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" />
                 </svg>
               </span>
               <span>Call History</span>
             </button>
+            <button type="button" className="people-action" onClick={() => onToast?.("📢 Channels — এই ডেমোতে চ্যানেল নেই")}>
+              <span className="people-action-ic">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#00a2ff" aria-hidden>
+                  <path d="M3 11l14-6v14L3 13v-2z" />
+                  <path d="M7 13.5V18a2 2 0 0 0 4 0v-3.2" fill="none" stroke="#00a2ff" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+              </span>
+              <span>Channels</span>
+            </button>
           </div>
+          <div className="people-sort-head">Sort by status</div>
           <div className="contact-list imo-list">
             {filtered.map((c) => (
               <div
@@ -350,12 +399,38 @@ export default function ContactList({
 
       {/* bottom bar: + (left) and search (right), like real Imo */}
       <div className="imo-bottombar">
+        {plusOpen && !editMode && (
+          <>
+            <div className="menu-backdrop" onClick={() => setPlusOpen(false)} />
+            <div className="plus-menu" role="menu">
+              {[
+                ["New Group", "👥"],
+                ["New Contacts", "👤"],
+                ["Scan QR code", "📷"],
+                ["More", "•••"],
+              ].map(([label, ic]) => (
+                <button
+                  key={label}
+                  type="button"
+                  role="menuitem"
+                  className="plus-menu-item"
+                  onClick={() => plusAction(label)}
+                >
+                  <span className="plus-menu-ic" aria-hidden>{ic}</span>
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <button
           type="button"
           className="imo-plus"
           onClick={onPlus}
-          aria-label={editMode ? "নতুন কন্ট্যাক্ট যোগ করুন" : "সেটিংস খুলুন"}
-          title={editMode ? "নতুন কন্ট্যাক্ট যোগ করুন" : "সেটিংস"}
+          aria-label={editMode ? "নতুন কন্ট্যাক্ট যোগ করুন" : "আরও অপশন"}
+          aria-haspopup={!editMode ? "menu" : undefined}
+          aria-expanded={!editMode ? plusOpen : undefined}
+          title={editMode ? "নতুন কন্ট্যাক্ট যোগ করুন" : "New Group / New Contacts / Scan QR code / More"}
         >
           +
         </button>

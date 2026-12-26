@@ -145,13 +145,14 @@ export default function ImoStudio() {
     setToast("মেসেজ মুছে ফেলা হয়েছে");
   };
 
-  const sendQuickEmoji = (emoji: string) => {
+  const sendQuickEmoji = (value: string) => {
     if (!active) return;
+    const isText = /[A-Za-z?]/.test(value);
     const m: ChatMessage = {
-      id: uid(), kind: "emoji", dir: "out",
+      id: uid(), kind: isText ? "text" : "emoji", dir: "out",
       date: todayISO(),
       time: new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toUpperCase(),
-      text: emoji, read: true,
+      text: value, read: true,
     };
     patchContact(active.id, (c) => ({ ...c, messages: [...c.messages, m] }));
     setScrollSignal((n) => n + 1);
@@ -243,6 +244,7 @@ export default function ImoStudio() {
           editMode={editMode}
           onInstall={installApp}
           canInstall={!!deferredPrompt}
+          onToast={(msg) => setToast(msg)}
         />
       ) : (
         <div className="chat-wrap">
@@ -282,6 +284,10 @@ export default function ImoStudio() {
           onClose={() => setShowSettings(false)}
           onToggleDark={toggleDark}
           onAvatarChange={(url) => setState((s) => ({ ...s, myAvatar: url }))}
+          onProfileChange={(p) => {
+            setState((s) => ({ ...s, myName: p.myName, imoId: p.imoId, phone: p.phone }));
+            setToast("✅ প্রোফাইল সেভ হয়েছে");
+          }}
           onSwitchAccount={() => setToast("এই ডেমোতে অ্যাকাউন্ট সুইচ নেই — একটি প্রোফাইলই ব্যবহার হয়")}
           onSecurity={() => setToast("এই ডেমোতে সিকিউরিটি অপশন নেই")}
           onSettings={() => setShowSettings(false)}
