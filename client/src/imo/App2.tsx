@@ -41,6 +41,43 @@ function loadState(): StudioState {
               saved.avatar = avMap[pname];
             }
             if (pname === "Ummeda Sailoo" && !saved.previewKind) saved.previewKind = "photo";
+            // Seed v5: "Ummeda" now carries the full Dec 3–26 history
+            // (29 messages) plus the Dec 26 night game chat (6), 35 in
+            // total. Older saves only have the Dec 26 game chat (6), so
+            // the full conversation looked missing. Match saved messages
+            // to the v5 seed by slot (kind|dir|date|time), keep saved ids
+            // for matched slots, add any missing seed slots, and preserve
+            // user-added messages that have no seed slot untouched.
+            if ((parsed.version || 0) < 5 && pname === "Ummeda") {
+              const seedC = seedState().contacts.find((c) => c.name === pname);
+              if (seedC) {
+                const slotKey = (mm: ChatMessage) => `${mm.kind}|${mm.dir}|${mm.date}|${mm.time}`;
+                const seedQueues = new Map<string, ChatMessage[]>();
+                for (const sm of seedC.messages) {
+                  const q = seedQueues.get(slotKey(sm)) || [];
+                  q.push(sm);
+                  seedQueues.set(slotKey(sm), q);
+                }
+                const savedIdBySeedId = new Map<string, string>();
+                const usedSavedIds = new Set<string>();
+                for (const sm of saved.messages) {
+                  const q = seedQueues.get(slotKey(sm));
+                  const nextSeed = q?.find((s) => !savedIdBySeedId.has(s.id));
+                  if (nextSeed) {
+                    savedIdBySeedId.set(nextSeed.id, sm.id);
+                    usedSavedIds.add(sm.id);
+                  }
+                }
+                const merged: ChatMessage[] = seedC.messages.map((sm) => {
+                  const savedId = savedIdBySeedId.get(sm.id);
+                  return savedId ? { ...sm, id: savedId } : sm;
+                });
+                for (const sm of saved.messages) {
+                  if (!usedSavedIds.has(sm.id)) merged.push(sm);
+                }
+                saved.messages = sortMessages(merged);
+              }
+            }
             // Seed v4: Samim/Wahid seed messages are now in English.
             // The v3 seed used random ids, so merging by id would keep
             // the old Bengali copies. Instead match saved messages to
@@ -101,7 +138,7 @@ function loadState(): StudioState {
             }
           }
         }
-        if ((parsed.version || 0) < 4) parsed.version = 4;
+        if ((parsed.version || 0) < 5) parsed.version = 5;
         // One-time migration (2026-12-27): the old demo contacts were
         // replaced by the screenshot contact list. Keep Ummeda Sailoo
         // (with her full message history) and any contact the user

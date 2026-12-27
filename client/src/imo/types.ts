@@ -377,8 +377,9 @@ export function seedState(): StudioState {
       ],
     },
     // "Ummeda" — a SEPARATE conversation from Ummeda Sailoo (below).
-    // Yesterday's chat (2026-12-26) from the collaborator's screenshot:
-    // game image + "235=== 200 riyal straight" exchange at 10:33–10:35 PM.
+    // Full conversation Dec 3–26 (same long history as Ummeda Sailoo,
+    // kept under this separate name), ending with the Dec 26 night
+    // game-paper chat from the screenshot (10:33–10:35 PM).
     // Protected just like Ummeda Sailoo so neither can be deleted or mixed up.
     {
       id: uid(),
@@ -390,6 +391,39 @@ export function seedState(): StudioState {
       avatar: "/avatars/av23.png",
       protected: true,
       messages: [
+        // Full history Dec 3–26 (same long conversation as Ummeda Sailoo's
+        // seed, kept separate under the name "Ummeda" so this chat shows
+        // the complete conversation, not only Dec 26).
+        m("call", "in", "2026-12-03", "10:10 PM", { callType: "missed", callDuration: "Tap to call back" }),
+        m("emoji", "in", "2026-12-03", "10:14 PM", { text: "🙏" }),
+        m("voice", "in", "2026-12-03", "10:14 PM", { duration: 24, seed: 24 }),
+        m("text", "out", "2026-12-03", "10:38 PM", { text: "Hi" }),
+        m("voice", "out", "2026-12-03", "10:39 PM", { duration: 2, seed: 2 }),
+        m("voice", "in", "2026-12-03", "10:39 PM", { duration: 2, seed: 7 }),
+        m("call", "in", "2026-12-03", "11:54 PM", { callType: "incoming", callDuration: "4 min 48 sec" }),
+        m("voice", "in", "2026-12-04", "12:04 AM", { duration: 57, seed: 57 }),
+        m("voice", "out", "2026-12-04", "12:30 AM", { duration: 5, seed: 5 }),
+        m("call", "out", "2026-12-04", "12:30 AM", { callType: "canceled", callDuration: "Tap to call again" }),
+        m("call", "in", "2026-12-04", "11:34 AM", { callType: "missed", callDuration: "Tap to call back" }),
+        m("call", "in", "2026-12-04", "2:45 PM", { callType: "missed", callDuration: "Tap to call back" }),
+        m("call", "out", "2026-12-04", "4:16 PM", { callType: "canceled", callDuration: "Tap to call again" }),
+        m("voice", "out", "2026-12-04", "4:16 PM", { duration: 4, seed: 14 }),
+        m("voice", "out", "2026-12-04", "4:16 PM", { duration: 1, seed: 11 }),
+        m("call", "in", "2026-12-04", "9:16 PM", { callType: "missed", callDuration: "Tap to call back" }),
+        m("voice", "out", "2026-12-04", "9:16 PM", { duration: 4, seed: 16 }),
+        m("call", "in", "2026-12-04", "10:06 PM", { callType: "incoming", callDuration: "6 min 7 sec" }),
+        m("call", "in", "2026-12-04", "10:42 PM", { callType: "blocked", callDuration: "Blocked from calling" }),
+        m("voice", "out", "2026-12-07", "9:21 PM", { duration: 2, seed: 21 }),
+        m("voice", "out", "2026-12-07", "9:21 PM", { duration: 4, seed: 34 }),
+        m("call", "out", "2026-12-07", "9:21 PM", { callType: "outgoing", callDuration: "0 min" }),
+        m("call", "out", "2026-12-07", "9:24 PM", { callType: "outgoing", callDuration: "2 min 1 sec" }),
+        m("voice", "out", "2026-12-07", "9:24 PM", { duration: 2, seed: 22 }),
+        m("voice", "out", "2026-12-07", "9:26 PM", { duration: 5, seed: 25 }),
+        m("call", "out", "2026-12-26", "6:50 PM", { callType: "canceled", callDuration: "Tap to call again" }),
+        m("voice", "out", "2026-12-26", "6:50 PM", { duration: 6, seed: 26 }),
+        m("call", "out", "2026-12-26", "6:53 PM", { callType: "canceled", callDuration: "Tap to call again" }),
+        m("call", "out", "2026-12-26", "6:59 PM", { callType: "canceled", callDuration: "Tap to call again" }),
+        // Dec 26 night game-paper chat (from screenshot, kept at the end)
         m("image", "out", "2026-12-26", "10:33 PM", { image: "/ummeda-game.jpg" }),
         m("text", "out", "2026-12-26", "10:34 PM", { text: "235=== 200 riyal straight" }),
         m("text", "in", "2026-12-26", "10:34 PM", { text: "100% sure?" }),
@@ -449,7 +483,7 @@ export function seedState(): StudioState {
   const contacts: Contact[] = shotContacts;
 
   return {
-    version: 4,
+    version: 5,
     theme: "light",
     editMode: false,
     myName: "Busaba Lamai",
