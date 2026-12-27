@@ -7,6 +7,8 @@ import MePage from "./MePage";
 import { AddMessageSheet, ContactEditor, MessageEditor, fileToDataURL } from "./EditorPanel";
 import { MyAvatar } from "./bits";
 import jsQR from "jsqr";
+import { Capacitor } from "@capacitor/core";
+import { App as CapApp } from "@capacitor/app";
 
 const KEY = "imo-chat-studio-v1";
 
@@ -359,6 +361,47 @@ export default function ImoStudio() {
     const t = setTimeout(() => setToast(null), 2200);
     return () => clearTimeout(t);
   }, [toast]);
+
+  // Hardware back button (Android APK + installed PWA):
+  // chat -> chat list, any overlay/editor -> close it, chat list -> press
+  // back twice within 2s to exit. In a plain browser tab, back goes to
+  // the chat list too instead of leaving the page.
+  const lastBackAtRef = useRef(0);
+  const navRef = useRef({ screen, showQR, showSettings, showAdd, editingContact, editingMsgId });
+  navRef.current = { screen, showQR, showSettings, showAdd, editingContact, editingMsgId };
+  useEffect(() => {
+    const goBack = (): boolean => {
+      const nav = navRef.current;
+      if (nav.showQR) { setShowQR(false); return true; }
+      if (nav.editingMsgId) { setEditingMsgId(null); return true; }
+      if (nav.showAdd) { setShowAdd(false); return true; }
+      if (nav.editingContact) { setEditingContact(false); return true; }
+      if (nav.showSettings) { setShowSettings(false); return true; }
+      if (nav.screen === "chat") { setScreen("list"); return true; }
+      return false;
+    };
+
+    if (Capacitor.isNativePlatform()) {
+      let listener: { remove: () => Promise<void> } | undefined;
+      CapApp.addListener("backButton", () => {
+        if (goBack()) return;
+        const now = Date.now();
+        if (now - lastBackAtRef.current < 2000) {
+          CapApp.exitApp();
+        } else {
+          lastBackAtRef.current = now;
+          setToast("আবার back চাপলে অ্যাপ থেকে বের হবে");
+        }
+      }).then((h) => { listener = h; });
+      return () => { listener?.remove(); };
+    }
+
+    const onPop = () => {
+      if (!goBack()) window.scrollTo(0, 0);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   const active = useMemo(
     () => state.contacts.find((c) => c.id === state.activeId) || state.contacts[0],
