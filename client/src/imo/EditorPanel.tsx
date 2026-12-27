@@ -480,7 +480,7 @@ export function ContactEditor({
         </label>
 
         <div className="sheet-actions">
-          {contact.protected || contact.name === "Ummeda Sailoo" || contact.name === "Ummeda" ? (
+          {contact.protected || ["Ummeda Sailoo", "Ummeda", "Samim", "Wahid"].includes(contact.name) ? (
             <span className="btn-soft" title="এই conversation মুছে ফেলা যাবে না">🔒 Protected — মুছে ফেলা যাবে না</span>
           ) : (
             <button type="button" className="btn-danger" onClick={() => onDelete(draft.id)}>🗑 কন্ট্যাক্ট মুছুন</button>

@@ -211,6 +211,78 @@ export function seedState(): StudioState {
   });
 
   const shotContacts: Contact[] = [
+    // "Samim" — separate protected conversation (like Ummeda).
+    // Talking since Dec 1, 2026; after lots of messages he sent the
+    // money on Dec 20 ("ধন্যবাদ" thank-you exchange). Rich mix on purpose:
+    // text, voice, audio/video calls, emoji, sticker and photo.
+    {
+      id: uid(),
+      name: "Samim",
+      relation: "",
+      statusText: "Last seen 11:48 PM",
+      lastSeen: "Last seen 11:48 PM",
+      verified: true,
+      avatar: "/avatars/av24.png",
+      protected: true,
+      messages: [
+        m("text", "in", "2026-12-01", "8:12 PM", { text: "আসসালামু আলাইকুম ভাই, কেমন আছেন?" }),
+        m("text", "out", "2026-12-01", "8:15 PM", { text: "ওয়ালাইকুম আসসালাম, আলহামদুলিল্লাহ ভালো। আপনি কেমন আছেন?" }),
+        m("text", "in", "2026-12-01", "8:16 PM", { text: "ভাই গেমটা খেলতে চাই, কিভাবে খেলবো একটু বলবেন?" }),
+        m("voice", "out", "2026-12-01", "8:20 PM", { duration: 18, seed: 41 }),
+        m("emoji", "in", "2026-12-01", "8:21 PM", { text: "🙏" }),
+        m("call", "in", "2026-12-01", "9:05 PM", { callType: "incoming", callDuration: "3 min 12 sec" }),
+        m("text", "in", "2026-12-03", "7:40 PM", { text: "ভাই টাকা কবে পাঠাবো, রেটটা কত এখন?" }),
+        m("text", "out", "2026-12-03", "7:44 PM", { text: "আজকের রেটে পাঠিয়ে দিন, আমি কনফার্ম করে দেবো।" }),
+        m("voice", "in", "2026-12-03", "7:46 PM", { duration: 9, seed: 12 }),
+        m("sticker", "in", "2026-12-05", "2:15 PM", { stickerId: "fun-think", stickerEmoji: "🤔", stickerBg: "linear-gradient(145deg,#e0c3fc,#8ec5fc)", stickerLabel: "ভাবনা", text: "🤔" }),
+        m("text", "out", "2026-12-05", "2:18 PM", { text: "চিন্তা করবেন না, সব ঠিক আছে।" }),
+        m("call", "out", "2026-12-07", "10:02 PM", { callType: "video", callDuration: "5 min 40 sec" }),
+        m("text", "in", "2026-12-10", "6:30 PM", { text: "ভাই আমার বন্ধুও খেলতে চায়, ওকে একটু বলে দেবেন?" }),
+        m("voice", "out", "2026-12-10", "6:35 PM", { duration: 14, seed: 27 }),
+        m("emoji", "out", "2026-12-12", "9:10 PM", { text: "❤️" }),
+        m("call", "in", "2026-12-14", "8:48 PM", { callType: "missed", callDuration: "Tap to call back" }),
+        m("text", "out", "2026-12-14", "8:52 PM", { text: "ভাই ফোনে ছিলাম, পরে কল দিচ্ছি।" }),
+        m("call", "out", "2026-12-15", "9:20 PM", { callType: "outgoing", callDuration: "2 min 5 sec" }),
+        m("text", "in", "2026-12-18", "7:05 PM", { text: "ভাই এই সপ্তাহে পাঠিয়ে দিচ্ছি ইনশাআল্লাহ।" }),
+        m("text", "out", "2026-12-18", "7:08 PM", { text: "ঠিক আছে ভাই, অপেক্ষা করছি।" }),
+        m("text", "in", "2026-12-20", "4:32 PM", { text: "ভাই টাকা পাঠিয়ে দিয়েছি ✅" }),
+        m("text", "out", "2026-12-20", "4:35 PM", { text: "পেয়েছি ভাই, ধন্যবাদ। ঠিকমতো পৌঁছেছে।" }),
+        m("emoji", "in", "2026-12-20", "4:36 PM", { text: "😊" }),
+        m("text", "in", "2026-12-20", "4:38 PM", { text: "ধন্যবাদ ভাই আপনাকে অনেক অনেক ধন্যবাদ 🙏" }),
+        m("voice", "out", "2026-12-20", "4:40 PM", { duration: 7, seed: 33 }),
+      ],
+    },
+    // "Wahid" — separate protected conversation (like Ummeda).
+    // He sent the money on Dec 22, 2026 and was then given a game
+    // paper (image). Rich mix: text, voice, missed/blocked calls,
+    // video call, sticker, emoji and the game paper photo.
+    {
+      id: uid(),
+      name: "Wahid",
+      relation: "",
+      statusText: "Last seen 10:58 PM",
+      lastSeen: "Last seen 10:58 PM",
+      verified: true,
+      avatar: "/avatars/av25.png",
+      protected: true,
+      messages: [
+        m("text", "in", "2026-12-19", "9:14 PM", { text: "ভাই আসসালামু আলাইকুম, গেম খেলতে চাই।" }),
+        m("text", "out", "2026-12-19", "9:18 PM", { text: "ওয়ালাইকুম আসসালাম, ঠিক আছে ভাই। টাকা পাঠালে গেম পেপার দিয়ে দেবো।" }),
+        m("voice", "in", "2026-12-19", "9:20 PM", { duration: 11, seed: 19 }),
+        m("call", "in", "2026-12-20", "8:05 PM", { callType: "missed", callDuration: "Tap to call back" }),
+        m("text", "out", "2026-12-20", "8:30 PM", { text: "ভাই মেসেজ পেয়েছি, কালকের মধ্যে পাঠিয়ে দিন।" }),
+        m("sticker", "in", "2026-12-21", "1:12 PM", { stickerId: "wish-thumb", stickerEmoji: "👍", stickerBg: "linear-gradient(145deg,#a8edea,#fed6e3)", stickerLabel: "ভালো", text: "👍" }),
+        m("call", "out", "2026-12-21", "9:44 PM", { callType: "video", callDuration: "4 min 18 sec" }),
+        m("text", "in", "2026-12-22", "11:26 AM", { text: "ভাই টাকা পাঠিয়ে দিয়েছি, দেখেন তো পেয়েছেন কিনা?" }),
+        m("text", "out", "2026-12-22", "11:30 AM", { text: "হ্যাঁ ভাই পেয়েছি, ধন্যবাদ। এখন গেম পেপার পাঠাচ্ছি।" }),
+        m("image", "out", "2026-12-22", "11:31 AM", { image: "/wahid-game-paper.jpg", caption: "আপনার গেম পেপার 🎮" }),
+        m("emoji", "in", "2026-12-22", "11:33 AM", { text: "🙏" }),
+        m("text", "in", "2026-12-22", "11:34 AM", { text: "পেয়েছি ভাই ধন্যবাদ, খেলছি এখন।" }),
+        m("voice", "out", "2026-12-22", "11:36 AM", { duration: 6, seed: 8 }),
+        m("call", "in", "2026-12-22", "9:15 PM", { callType: "blocked", callDuration: "Blocked from calling" }),
+        m("text", "out", "2026-12-22", "9:20 PM", { text: "শুভকামনা ভাই, ভালো খেলুন 🎮" }),
+      ],
+    },
     // "Ummeda" — a SEPARATE conversation from Ummeda Sailoo (below).
     // Yesterday's chat (2026-12-26) from the collaborator's screenshot:
     // game image + "235=== 200 riyal straight" exchange at 10:33–10:35 PM.

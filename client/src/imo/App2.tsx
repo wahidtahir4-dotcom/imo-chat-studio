@@ -18,24 +18,35 @@ function loadState(): StudioState {
       if (parsed && Array.isArray(parsed.contacts)) {
         if (parsed.theme === undefined) parsed.theme = "light";
         if (parsed.editMode === undefined) parsed.editMode = false;
-        // TWO protected conversations that must never be mixed up or deleted:
+        // FOUR protected conversations that must never be mixed up or deleted:
         //  • "Ummeda Sailoo" — the long Dec 3–26 history (avatar av04, Photo preview)
         //  • "Ummeda" — yesterday's separate chat (2026-12-26, avatar av23)
+        //  • "Samim" — talking since Dec 1, money sent Dec 20 (avatar av24)
+        //  • "Wahid" — money sent Dec 22, then given a game paper (avatar av25)
         // If an older save lost either one (deleted/reset/imported), restore
         // that exact contact from the seed. Existing messages always win,
         // and each name keeps only its own messages.
-        const PROTECTED_NAMES = ["Ummeda Sailoo", "Ummeda"];
+        const PROTECTED_NAMES = ["Ummeda Sailoo", "Ummeda", "Samim", "Wahid"];
         for (const pname of PROTECTED_NAMES) {
           const saved = parsed.contacts.find((c) => c.name === pname);
           if (saved) {
             saved.protected = true;
-            if (!saved.avatar) saved.avatar = pname === "Ummeda Sailoo" ? "/avatars/av04.png" : "/avatars/av23.png";
+            if (!saved.avatar) {
+              const avMap: Record<string, string> = {
+                "Ummeda Sailoo": "/avatars/av04.png",
+                "Ummeda": "/avatars/av23.png",
+                "Samim": "/avatars/av24.png",
+                "Wahid": "/avatars/av25.png",
+              };
+              saved.avatar = avMap[pname];
+            }
             if (pname === "Ummeda Sailoo" && !saved.previewKind) saved.previewKind = "photo";
           } else {
             const fresh = seedState();
             const seedC = fresh.contacts.find((c) => c.name === pname);
             if (seedC) {
-              const idx = pname === "Ummeda" ? 0 : Math.min(5, parsed.contacts.length);
+              const seedIdx = fresh.contacts.findIndex((c) => c.name === pname);
+              const idx = Math.min(Math.max(seedIdx, 0), parsed.contacts.length);
               parsed.contacts.splice(idx, 0, seedC);
             }
           }
@@ -222,7 +233,7 @@ export default function ImoStudio() {
 
   const deleteContact = (id: string) => {
     const target = state.contacts.find((c) => c.id === id);
-    if (target?.protected || target?.name === "Ummeda Sailoo" || target?.name === "Ummeda") {
+    if (target?.protected || ["Ummeda Sailoo", "Ummeda", "Samim", "Wahid"].includes(target?.name || "")) {
       setToast(`🔒 ${target?.name}-এর conversation মুছে ফেলা যাবে না`);
       return;
     }
@@ -304,10 +315,11 @@ export default function ImoStudio() {
       try {
         const parsed = JSON.parse(txt) as StudioState;
         if (!parsed || !Array.isArray(parsed.contacts)) throw new Error("bad");
-        // Protected: a backup must not wipe either Ummeda conversation.
+        // Protected: a backup must not wipe any protected conversation.
         // Each protected name merges only with its own current messages
-        // (Ummeda ≠ Ummeda Sailoo), so Jan 1, 2027 edits are never lost.
-        for (const pname of ["Ummeda Sailoo", "Ummeda"]) {
+        // (Ummeda ≠ Ummeda Sailoo ≠ Samim ≠ Wahid), so Jan 1, 2027 edits
+        // are never lost.
+        for (const pname of ["Ummeda Sailoo", "Ummeda", "Samim", "Wahid"]) {
           const imp = parsed.contacts.find((c) => c.name === pname);
           const cur = state.contacts.find((c) => c.name === pname);
           if (imp) {
@@ -319,11 +331,8 @@ export default function ImoStudio() {
               imp.messages = sortMessages([...byId.values()]);
             }
           } else if (cur) {
-            parsed.contacts.splice(
-              pname === "Ummeda" ? 0 : Math.min(5, parsed.contacts.length),
-              0,
-              cur
-            );
+            const seedIdx = seedState().contacts.findIndex((c) => c.name === pname);
+            parsed.contacts.splice(Math.min(Math.max(seedIdx, 0), parsed.contacts.length), 0, cur);
           }
         }
         setState(parsed);
