@@ -18,6 +18,28 @@ function loadState(): StudioState {
       if (parsed && Array.isArray(parsed.contacts)) {
         if (parsed.theme === undefined) parsed.theme = "light";
         if (parsed.editMode === undefined) parsed.editMode = false;
+        // One-time migration (2026-12-27): the old demo contacts were
+        // replaced by the screenshot contact list. Keep Ummeda Sailoo
+        // (with her full message history) and any contact the user
+        // added themselves, drop the 8 old demo names, and append the
+        // new screenshot contacts that are not already present.
+        const OLD_DEMO = ["রহিমের মা", "করিমের বউ", "সালমা বেগম", "জামাই বাবু", "পুত্রবধূ নুসরাত", "আবদুল চাচা", "মিজান ভাই"];
+        const hasOldDemo = parsed.contacts.some((c) => OLD_DEMO.includes(c.name));
+        if (hasOldDemo) {
+          const fresh = seedState();
+          const freshNames = new Set(fresh.contacts.map((c) => c.name));
+          const kept = parsed.contacts.filter(
+            (c) => !OLD_DEMO.includes(c.name) && !freshNames.has(c.name)
+          );
+          const ummeda = parsed.contacts.find((c) => c.name === "Ummeda Sailoo");
+          const merged = fresh.contacts.map((c) =>
+            c.name === "Ummeda Sailoo" && ummeda ? { ...c, messages: ummeda.messages } : c
+          );
+          parsed.contacts = [...merged, ...kept];
+          if (!parsed.contacts.some((c) => c.id === parsed.activeId)) {
+            parsed.activeId = ummeda?.id || merged[0]?.id || "";
+          }
+        }
         // older saves have no per-contact lastSeen yet — fall back to the header status
         parsed.contacts = parsed.contacts.map((c) => ({
           ...c,

@@ -213,9 +213,29 @@ export default function ContactList({
                     </svg>
                   </span>
                 )}
+                {c.previewKind === "tap" && <span className="dotted-ring" aria-hidden />}
+                {c.pinned && (
+                  <span className="pin-corner" title="Pinned" aria-label="Pinned">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#8a8f98" aria-hidden>
+                      <path d="M16 3a1 1 0 0 1 1.7-.7l4 4A1 1 0 0 1 21 8l-6.1 6.1 1 4.4a1 1 0 0 1-1.5 1L9 14.1 3.6 19.5a1 1 0 0 1-1.4-1.4L7.6 12.6 2.2 7.2A1 1 0 0 1 3.6 5.8l4.4 1L14.1 1z" transform="rotate(45 12 12) scale(0.9) translate(1.3 1.3)" />
+                    </svg>
+                  </span>
+                )}
                 <span className="c-time">{listTimeLabel(c)}</span>
               </div>
-              <div className="c-prev">{lastMessagePreview(c)}</div>
+              <div className="c-prev-row">
+                <div className={`c-prev${c.messages[c.messages.length - 1]?.callType === "missed" || c.messages[c.messages.length - 1]?.callType === "blocked" ? " missed-prev" : ""}`}>
+                  {(c.messages[c.messages.length - 1]?.callType === "missed" || c.messages[c.messages.length - 1]?.callType === "blocked") && (
+                    <svg className="prev-call-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f64f44" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                      <line x1="23" y1="1" x2="17" y2="7" />
+                      <line x1="17" y1="1" x2="23" y2="7" />
+                    </svg>
+                  )}
+                  <span>{lastMessagePreview(c)}</span>
+                </div>
+                {!!c.unread && c.unread > 0 && <span className="unread-badge">{c.unread}</span>}
+              </div>
             </div>
             <button
               type="button"

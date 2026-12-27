@@ -103,6 +103,12 @@ export interface Contact {
   lastSeen?: string;
   avatar?: string; // data URL
   verified?: boolean;
+  /** Pinned to top of chat list (pin icon in real Imo) */
+  pinned?: boolean;
+  /** Unread count badge shown in chat list */
+  unread?: number;
+  /** Chat-list preview override: "photo" shows 📷 Photo, "tap" shows Tap to view */
+  previewKind?: "photo" | "tap";
   messages: ChatMessage[];
 }
 
@@ -138,6 +144,8 @@ export function seedState(): StudioState {
     statusText: "Last seen 7:11 PM",
     lastSeen: "Last seen 7:11 PM",
     verified: true,
+    avatar: "/avatars/av04.png",
+    previewKind: "photo",
     messages: [
       m("call", "in", "2026-12-03", "10:10 PM", { callType: "missed", callDuration: "Tap to call back" }),
       m("emoji", "in", "2026-12-03", "10:14 PM", { text: "🙏" }),
@@ -171,40 +179,84 @@ export function seedState(): StudioState {
     ],
   };
 
-  const demoPhoto =
-    "data:image/svg+xml;utf8," +
-    encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#f0abfc"/></linearGradient></defs><rect width="600" height="420" fill="url(#g)"/><text x="300" y="220" font-size="110" text-anchor="middle">🌹</text><text x="300" y="300" font-size="34" fill="#ffffff" text-anchor="middle" font-family="sans-serif">ডেমো ছবি</text></svg>`
-    );
-
-  const demo = (name: string, relation: string, status: string, lastSeen: string = status): Contact => ({
+  // New contacts from the collaborator's chat-list screenshot (2026-12-26).
+  // Order, previews, times and avatar files match the screenshot.
+  // Ummeda Sailoo (index 4, av04) keeps her full history above and is
+  // inserted back into this order below.
+  const shot = (
+    name: string,
+    av: string,
+    date: string,
+    time: string,
+    last: ChatMessage,
+    extra: Partial<Contact> = {}
+  ): Contact => ({
     id: uid(),
     name,
-    relation,
-    statusText: status,
-    lastSeen,
-    verified: true,
+    relation: "",
+    statusText: "Last seen recently",
+    lastSeen: "Last seen recently",
+    avatar: `/avatars/${av}.png`,
+    verified: extra.verified,
+    pinned: extra.pinned,
+    unread: extra.unread,
+    previewKind: extra.previewKind,
     messages: [
-      m("text", "in", "2026-12-24", "8:02 PM", { text: "আসসালামু আলাইকুম, কেমন আছেন?" }),
-      m("text", "out", "2026-12-24", "8:05 PM", { text: "ওয়ালাইকুম আসসালাম, আলহামদুলিল্লাহ ভালো। আপনি কেমন আছেন?" }),
-      m("voice", "in", "2026-12-24", "8:07 PM", { duration: 12, seed: 31 }),
-      m("call", "in", "2026-12-25", "9:15 AM", { callType: "incoming", callDuration: "3 min 20 sec" }),
-      m("emoji", "out", "2026-12-25", "9:16 AM", { text: "❤️" }),
-      m("sticker", "in", "2026-12-25", "9:17 AM", { stickerId: "love-rose", stickerEmoji: "🌹", stickerBg: "linear-gradient(145deg,#fbc2eb,#a6c1ee)", stickerLabel: "গোলাপ", text: "🌹" }),
-      m("image", "out", "2026-12-25", "9:18 AM", { image: demoPhoto, caption: "এটা একটা ডেমো ছবি 📷" }),
+      m("text", "in", date, time, { text: "আসসালামু আলাইকুম" }),
+      last,
     ],
   });
 
-  const contacts: Contact[] = [
+  const shotContacts: Contact[] = [
+    shot("Shano", "av00", "2026-12-25", "9:10 AM",
+      m("text", "out", "2026-12-25", "9:12 AM", { text: "From" }), { verified: true, pinned: true }),
+    shot("A Fff", "av01", "2026-12-25", "10:02 AM",
+      m("text", "in", "2026-12-25", "10:05 AM", { text: "300 SR pay" }), { pinned: true }),
+    shot("প্রবাস নামে জেলখানা", "av02", "2026-12-25", "11:20 AM",
+      m("text", "in", "2026-12-25", "11:22 AM", { text: "Photo" }), { verified: true, pinned: true, previewKind: "photo" }),
+    shot("হা", "av03", "2026-12-25", "12:15 PM",
+      m("text", "in", "2026-12-25", "12:16 PM", { text: "Tap to view" }), { verified: true, pinned: true, previewKind: "tap" }),
+    // av04 — Ummeda Sailoo (existing contact, inserted at index 4)
     ummeda,
-    demo("রহিমের মা", "ছেলের মা", "Last seen 6:42 PM", "Last seen 2:48 AM"),
-    demo("করিমের বউ", "বউ", "online", "Last seen 2:41 AM"),
-    demo("সালমা বেগম", "মেয়ের মা", "Last seen 5:10 PM", "Last seen 2:30 AM"),
-    demo("জামাই বাবু", "জামাই", "Last seen 4:58 PM", "Last seen 2:14 AM"),
-    demo("পুত্রবধূ নুসরাত", "পুত্রবধূ", "online", "Last seen 1:58 AM"),
-    demo("আবদুল চাচা", "", "Last seen yesterday", "Last seen 1:20 AM"),
-    demo("মিজান ভাই", "", "Last seen 1:20 PM", "Last seen 12:47 AM"),
+    shot("MAHIDUR RAHOMAN", "av05", "2026-12-25", "1:30 PM",
+      m("text", "in", "2026-12-25", "1:32 PM", { text: "Photo" }), { previewKind: "photo" }),
+    shot("ridoy ahmed juwel", "av06", "2026-12-25", "2:05 PM",
+      m("text", "in", "2026-12-25", "2:06 PM", { text: "Photo" }), { verified: true, previewKind: "photo" }),
+    shot("سبحان الله العظيم", "av07", "2026-12-26", "3:48 PM",
+      m("text", "out", "2026-12-26", "3:48 PM", { text: "From" }), { verified: true }),
+    shot("Annaboina.Babu.Yada...", "av08", "2026-12-26", "3:17 PM",
+      m("call", "in", "2026-12-26", "3:17 PM", { callType: "missed", callDuration: "Tap to call back" }), { unread: 2 }),
+    shot("Sadulislam", "av09", "2026-12-26", "12:42 PM",
+      m("text", "in", "2026-12-26", "12:42 PM", { text: "Tap to view" }), { verified: true, previewKind: "tap" }),
+    shot("Md Mboinbvh", "av10", "2026-12-26", "11:07 AM",
+      m("text", "in", "2026-12-26", "11:07 AM", { text: "Tap to view" }), { previewKind: "tap" }),
+    shot("Babar Waseem", "av11", "2026-12-26", "8:23 AM",
+      m("text", "in", "2026-12-26", "8:23 AM", { text: "What are you saying" })),
+    shot("md Minhaz Hossain", "av12", "2026-12-26", "1:14 AM",
+      m("text", "in", "2026-12-26", "1:14 AM", { text: "Tap to view" }), { verified: true, previewKind: "tap" }),
+    shot("সরদার মিয়া", "av13", "2026-12-25", "6:40 PM",
+      m("call", "in", "2026-12-25", "6:40 PM", { callType: "blocked", callDuration: "Blocked from calling" })),
+    shot("অভিন পাখি", "av14", "2026-12-25", "5:15 PM",
+      m("text", "in", "2026-12-25", "5:15 PM", { text: "What are you saying" }), { verified: true }),
+    shot("Z", "av15", "2026-12-25", "4:20 PM",
+      m("text", "in", "2026-12-25", "4:20 PM", { text: "Tap to view" }), { verified: true, previewKind: "tap" }),
+    shot("Surendra hamal", "av16", "2026-12-25", "3:33 PM",
+      m("text", "in", "2026-12-25", "3:33 PM", { text: "What are you saying" })),
+    shot("mamun", "av17", "2026-12-25", "2:48 PM",
+      m("text", "in", "2026-12-25", "2:48 PM", { text: "Tap to view" }), { previewKind: "tap" }),
+    shot("K,K,", "av18", "2026-12-25", "1:55 PM",
+      m("text", "in", "2026-12-25", "1:55 PM", { text: "Tap to view" }), { previewKind: "tap" }),
+    shot("HALIM", "av19", "2026-12-25", "12:30 PM",
+      m("text", "in", "2026-12-25", "12:30 PM", { text: "I don.t understand" }), { verified: true }),
+    shot("IMO TEAM", "av20", "2026-12-25", "11:45 AM",
+      m("call", "in", "2026-12-25", "11:45 AM", { callType: "blocked", callDuration: "Blocked from calling" })),
+    shot("Md sarwas", "av21", "2026-12-25", "10:58 AM",
+      m("text", "in", "2026-12-25", "10:58 AM", { text: "Ok" })),
+    shot("Sankar", "av22", "2026-12-25", "10:12 AM",
+      m("text", "in", "2026-12-25", "10:12 AM", { text: "1200 SR booking 2 year and aftet..." })),
   ];
+
+  const contacts: Contact[] = shotContacts;
 
   return {
     version: 2,
@@ -294,6 +346,8 @@ export function sortMessages<T extends { date: string; time: string }>(list: T[]
 }
 
 export function lastMessagePreview(c: Contact): string {
+  if (c.previewKind === "photo") return "📷 Photo";
+  if (c.previewKind === "tap") return "Tap to view";
   const last = c.messages[c.messages.length - 1];
   if (!last) return "এখনো মেসেজ নেই — যোগ করুন";
   if (last.kind === "text") return last.text || "";
@@ -304,6 +358,7 @@ export function lastMessagePreview(c: Contact): string {
   const map: Record<string, string> = {
     missed: "Missed Audio Call",
     canceled: "Canceled",
+    unanswered: "Unanswered",
     audio: "Audio call",
     video: "Video call",
     incoming: "Audio call",
