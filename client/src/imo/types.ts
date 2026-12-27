@@ -376,6 +376,254 @@ export function seedState(): StudioState {
         m("text", "in", "2026-12-22", "10:58 PM", { text: "Thank you brother, good night." }),
       ],
     },
+    // "Ismail" — separate protected conversation (like Samim/Wahid).
+    // Expatriate brother in Saudi Arabia. From Nov 1 he asked every day
+    // for a free game and was refused every day ("no payment, no game").
+    // Dec 14 he sent the money; Dec 16 he received the VIP game paper
+    // (image) and won 100%. Rich mix: text, voice, stickers, emoji,
+    // missed / canceled (cut) / unanswered / incoming / outgoing /
+    // video calls, payment and the VIP paper photo.
+    {
+      id: uid(),
+      name: "Ismail",
+      relation: "",
+      statusText: "Last seen 10:58 PM",
+      lastSeen: "Last seen 10:58 PM",
+      verified: true,
+      avatar: "/avatars/av26.png",
+      protected: true,
+      messages: [
+        // Nov 1 — first day in Saudi: salam + first free-game request
+        m("text", "in", "2026-11-01", "9:02 AM", { text: "Assalamu alaikum brother, how are you?" }),
+        m("text", "out", "2026-11-01", "9:07 AM", { text: "Wa alaikum assalam, Alhamdulillah I'm good. How are you?" }),
+        m("text", "in", "2026-11-01", "9:10 AM", { text: "Brother, please give me today's game for free." }),
+        m("text", "out", "2026-11-01", "9:14 AM", { text: "No brother, the game is not free. Without payment I cannot give it." }),
+        m("emoji", "in", "2026-11-01", "9:16 AM", { text: "🙏" }),
+        // Nov 2 — asks again, refused again
+        m("text", "in", "2026-11-02", "8:45 AM", { text: "Hello brother, morning hello. Give me today's game free, please." }),
+        m("text", "out", "2026-11-02", "8:52 AM", { text: "Hello brother, I told you — no payment, no game." }),
+        m("voice", "in", "2026-11-02", "8:58 AM", { duration: 9, seed: 12 }),
+        m("text", "out", "2026-11-02", "9:02 AM", { text: "I heard you brother. Please don't ask for free again." }),
+        // Nov 3 — pleading sticker day
+        m("text", "in", "2026-11-03", "9:20 AM", { text: "Hi brother, how are you today?" }),
+        m("sticker", "in", "2026-11-03", "9:24 AM", { stickerId: "wish-pray", stickerEmoji: "🙏", stickerBg: "linear-gradient(145deg,#ffe29f,#ffa751)", stickerLabel: "Pray", text: "🙏" }),
+        m("text", "in", "2026-11-03", "9:25 AM", { text: "Brother please, just today give it free. I will pay next time." }),
+        m("text", "out", "2026-11-03", "9:30 AM", { text: "Sorry brother, I cannot give it free. Rules are rules." }),
+        // Nov 4 — missed call while asking again
+        m("text", "in", "2026-11-04", "10:05 AM", { text: "Hello brother, are you there?" }),
+        m("call", "in", "2026-11-04", "8:40 PM", { callType: "missed", callDuration: "Tap to call back" }),
+        m("text", "out", "2026-11-04", "8:48 PM", { text: "Sorry brother, I was busy. And about the game — still no, not free." }),
+        m("text", "in", "2026-11-04", "8:52 PM", { text: "Okay brother, but please think about it once." }),
+        // Nov 5 — asking again, refused again
+        m("text", "in", "2026-11-05", "9:12 AM", { text: "Hi brother, morning hello. Today's game free?" }),
+        m("text", "out", "2026-11-05", "9:18 AM", { text: "Hello brother, no. Send the money first, then you get the paper." }),
+        m("emoji", "in", "2026-11-05", "9:20 AM", { text: "😢" }),
+        m("text", "out", "2026-11-05", "9:22 AM", { text: "Don't be sad brother. When you pay, you will play." }),
+        // Nov 6 — friend got free, why not me
+        m("text", "in", "2026-11-06", "11:00 AM", { text: "Brother, my friend got the game free yesterday. Why not me?" }),
+        m("text", "out", "2026-11-06", "11:08 AM", { text: "That was his matter brother. For you, payment first." }),
+        m("voice", "out", "2026-11-06", "11:15 AM", { duration: 11, seed: 19 }),
+        // Nov 7 — cut call day
+        m("text", "in", "2026-11-07", "9:30 AM", { text: "Hello brother, please pick up, I want to talk about the game." }),
+        m("call", "out", "2026-11-07", "9:32 PM", { callType: "canceled", callDuration: "Tap to call again" }),
+        m("text", "in", "2026-11-07", "9:35 PM", { text: "Brother, you cut the call? Please listen once." }),
+        m("text", "out", "2026-11-07", "9:40 PM", { text: "Sorry brother, I was in a meeting. Message me here." }),
+        // Nov 8 — daily request again
+        m("text", "in", "2026-11-08", "8:50 AM", { text: "Hi brother, how are you? Game free today?" }),
+        m("text", "out", "2026-11-08", "8:57 AM", { text: "I'm good brother. No — not free. Send money and play." }),
+        m("sticker", "in", "2026-11-08", "9:00 AM", { stickerId: "fun-cry", stickerEmoji: "😭", stickerBg: "linear-gradient(145deg,#89f7fe,#66a6ff)", stickerLabel: "Sad", text: "😭" }),
+        // Nov 9 — unanswered call day
+        m("text", "in", "2026-11-09", "9:15 AM", { text: "Hello brother, I called you, please answer." }),
+        m("call", "in", "2026-11-09", "9:18 PM", { callType: "unanswered", callDuration: "Tap to call back" }),
+        m("text", "out", "2026-11-09", "9:45 PM", { text: "Sorry brother, I was working. Tell me in message." }),
+        m("text", "in", "2026-11-09", "9:50 PM", { text: "Brother, please give the game free today only." }),
+        m("text", "out", "2026-11-09", "9:55 PM", { text: "No brother, not today also. Payment first." }),
+        // Nov 10 — pleading again
+        m("text", "in", "2026-11-10", "10:02 AM", { text: "Hi brother, please brother, one free game." }),
+        m("text", "out", "2026-11-10", "10:10 AM", { text: "Ismail brother, I cannot. Everyone pays here." }),
+        m("voice", "in", "2026-11-10", "10:16 AM", { duration: 13, seed: 27 }),
+        m("text", "out", "2026-11-10", "10:20 AM", { text: "I heard you. Save money and send it, then VIP paper is yours." }),
+        // Nov 11 — thinking sticker, asks rate
+        m("text", "in", "2026-11-11", "9:40 AM", { text: "Hello brother, okay tell me today's rate then." }),
+        m("sticker", "in", "2026-11-11", "9:44 AM", { stickerId: "fun-think", stickerEmoji: "🤔", stickerBg: "linear-gradient(145deg,#e0c3fc,#8ec5fc)", stickerLabel: "Thinking", text: "🤔" }),
+        m("text", "out", "2026-11-11", "9:50 AM", { text: "Rate is good today brother. Send the money and I will give the VIP paper." }),
+        m("text", "in", "2026-11-11", "9:55 AM", { text: "Brother, still give free? I have no money now." }),
+        m("text", "out", "2026-11-11", "10:00 AM", { text: "No brother. When you have money, send it. I will wait." }),
+        // Nov 12 — incoming call, explains properly
+        m("text", "in", "2026-11-12", "9:05 AM", { text: "Hi brother, morning hello." }),
+        m("call", "in", "2026-11-12", "9:20 PM", { callType: "incoming", callDuration: "3 min 42 sec" }),
+        m("text", "out", "2026-11-12", "9:26 PM", { text: "Nice talking brother. Game only after payment, remember this." }),
+        m("emoji", "in", "2026-11-12", "9:28 PM", { text: "🙏" }),
+        // Nov 13 — asks free again, cut call
+        m("text", "in", "2026-11-13", "8:35 AM", { text: "Hello brother, free game today please?" }),
+        m("call", "out", "2026-11-13", "8:40 PM", { callType: "canceled", callDuration: "Tap to call again" }),
+        m("text", "out", "2026-11-13", "8:45 PM", { text: "No brother, not free. I cut the call because I am busy." }),
+        m("text", "in", "2026-11-13", "8:50 PM", { text: "Okay brother, sorry. I understand now." }),
+        // Nov 14 — missed call + message
+        m("text", "in", "2026-11-14", "9:18 AM", { text: "Hi brother, are you angry with me?" }),
+        m("call", "in", "2026-11-14", "8:15 PM", { callType: "missed", callDuration: "Tap to call back" }),
+        m("text", "out", "2026-11-14", "8:22 PM", { text: "Not angry brother. I just cannot give free game." }),
+        m("text", "in", "2026-11-14", "8:26 PM", { text: "I will save money brother. Please wait for me." }),
+        // Nov 15 — thumbs up, promise
+        m("text", "out", "2026-11-15", "9:00 AM", { text: "Hello brother, how are you today?" }),
+        m("sticker", "in", "2026-11-15", "9:06 AM", { stickerId: "wish-thumb", stickerEmoji: "👍", stickerBg: "linear-gradient(145deg,#a8edea,#fed6e3)", stickerLabel: "Good", text: "👍" }),
+        m("text", "in", "2026-11-15", "9:08 AM", { text: "Good brother. I am saving money, will send soon." }),
+        m("text", "out", "2026-11-15", "9:12 AM", { text: "Good brother, send it when ready. VIP paper will be yours." }),
+        // Nov 16 — unanswered call, still asking
+        m("text", "in", "2026-11-16", "10:10 AM", { text: "Hi brother, please one free game today." }),
+        m("call", "in", "2026-11-16", "10:14 PM", { callType: "unanswered", callDuration: "Tap to call back" }),
+        m("text", "out", "2026-11-16", "10:30 PM", { text: "Sorry brother, missed your call. Still no free game." }),
+        // Nov 17 — video call day, refused on video also
+        m("text", "in", "2026-11-17", "11:20 AM", { text: "Hello brother, can we talk on video today?" }),
+        m("call", "out", "2026-11-17", "9:44 PM", { callType: "video", callDuration: "4 min 18 sec" }),
+        m("text", "in", "2026-11-17", "9:50 PM", { text: "Talking on video was nice brother. Still free game?" }),
+        m("text", "out", "2026-11-17", "9:54 PM", { text: "Nice talking brother. On video also same answer — no payment, no game." }),
+        // Nov 18 — sad emoji, refused
+        m("text", "in", "2026-11-18", "9:02 AM", { text: "Hi brother, morning hello." }),
+        m("emoji", "in", "2026-11-18", "9:10 AM", { text: "😢" }),
+        m("text", "in", "2026-11-18", "9:12 AM", { text: "Brother, please brother, free only today." }),
+        m("text", "out", "2026-11-18", "9:18 AM", { text: "No brother, please understand. Send money and play VIP." }),
+        // Nov 19 — outgoing call, explains money first
+        m("text", "out", "2026-11-19", "9:25 AM", { text: "Hello Ismail brother, how are you?" }),
+        m("call", "out", "2026-11-19", "9:30 PM", { callType: "outgoing", callDuration: "2 min 5 sec" }),
+        m("text", "in", "2026-11-19", "9:36 PM", { text: "I understood brother, money first. I am trying." }),
+        // Nov 20 — asks again, refused
+        m("text", "in", "2026-11-20", "8:48 AM", { text: "Hello brother, how are you? Free game?" }),
+        m("text", "out", "2026-11-20", "8:55 AM", { text: "I'm good brother. No free. Money first, always." }),
+        m("voice", "in", "2026-11-20", "9:02 AM", { duration: 8, seed: 15 }),
+        // Nov 21 — blocked? no, missed call + sorry
+        m("text", "in", "2026-11-21", "9:35 AM", { text: "Hi brother, sorry for asking again and again." }),
+        m("call", "in", "2026-11-21", "8:30 PM", { callType: "missed", callDuration: "Tap to call back" }),
+        m("text", "out", "2026-11-21", "8:38 PM", { text: "No problem brother. Just remember, game after payment." }),
+        m("text", "in", "2026-11-21", "8:42 PM", { text: "Okay brother, I will send money soon." }),
+        // Nov 22 — praying sticker
+        m("text", "out", "2026-11-22", "9:10 AM", { text: "Hi Ismail brother, morning hello to you." }),
+        m("sticker", "in", "2026-11-22", "9:16 AM", { stickerId: "wish-pray", stickerEmoji: "🙏", stickerBg: "linear-gradient(145deg,#ffe29f,#ffa751)", stickerLabel: "Pray", text: "🙏" }),
+        m("text", "in", "2026-11-22", "9:18 AM", { text: "Please brother, pray for me, I will send money this month." }),
+        m("text", "out", "2026-11-22", "9:22 AM", { text: "InshaAllah brother, I am waiting for your money." }),
+        // Nov 23 — cut call again
+        m("text", "in", "2026-11-23", "10:00 AM", { text: "Hello brother, are you free to talk?" }),
+        m("call", "out", "2026-11-23", "10:05 PM", { callType: "canceled", callDuration: "Tap to call again" }),
+        m("text", "in", "2026-11-23", "10:10 PM", { text: "Brother, you cut again. Sorry, I will message only." }),
+        m("text", "out", "2026-11-23", "10:14 PM", { text: "Sorry brother, I was busy. Message is fine." }),
+        // Nov 24 — daily free request
+        m("text", "in", "2026-11-24", "9:08 AM", { text: "Hi brother, today free game please?" }),
+        m("text", "out", "2026-11-24", "9:15 AM", { text: "No brother, same answer. Payment first." }),
+        m("emoji", "in", "2026-11-24", "9:17 AM", { text: "😭" }),
+        // Nov 25 — voice explanation
+        m("text", "out", "2026-11-25", "9:20 AM", { text: "Hello brother, let me explain clearly." }),
+        m("voice", "out", "2026-11-25", "6:35 PM", { duration: 16, seed: 33 }),
+        m("text", "in", "2026-11-25", "6:42 PM", { text: "Understood brother, thank you for explaining." }),
+        m("text", "out", "2026-11-25", "10:05 PM", { text: "Good brother, good night." }),
+        // Nov 26 — unanswered call
+        m("text", "in", "2026-11-26", "8:55 AM", { text: "Hello brother, I called, please pick up." }),
+        m("call", "in", "2026-11-26", "9:00 PM", { callType: "unanswered", callDuration: "Tap to call back" }),
+        m("text", "out", "2026-11-26", "9:20 PM", { text: "Sorry brother, I was outside. Send money and get VIP paper." }),
+        m("text", "in", "2026-11-26", "9:26 PM", { text: "Okay brother, I am saving money now." }),
+        // Nov 27 — heart emoji, still no free
+        m("text", "out", "2026-11-27", "9:00 AM", { text: "Hi brother, how are you today?" }),
+        m("emoji", "out", "2026-11-27", "9:08 PM", { text: "❤️" }),
+        m("text", "in", "2026-11-27", "9:12 PM", { text: "Good brother. Please free game only once?" }),
+        m("text", "out", "2026-11-27", "9:16 PM", { text: "No brother, not once also. Money first." }),
+        // Nov 28 — missed call day
+        m("text", "in", "2026-11-28", "9:45 AM", { text: "Hello brother, morning hello." }),
+        m("call", "in", "2026-11-28", "8:48 PM", { callType: "missed", callDuration: "Tap to call back" }),
+        m("text", "out", "2026-11-28", "8:55 PM", { text: "Sorry brother, missed call. Tell me in message." }),
+        m("text", "in", "2026-11-28", "9:00 PM", { text: "Brother, I will send money in December, InshaAllah." }),
+        // Nov 29 — thumbs up promise
+        m("text", "in", "2026-11-29", "10:05 AM", { text: "Hi brother, I am collecting money now." }),
+        m("sticker", "in", "2026-11-29", "10:10 AM", { stickerId: "wish-thumb", stickerEmoji: "👍", stickerBg: "linear-gradient(145deg,#a8edea,#fed6e3)", stickerLabel: "Good", text: "👍" }),
+        m("text", "out", "2026-11-29", "10:14 AM", { text: "Good brother, send it when ready." }),
+        // Nov 30 — last November day, still asking
+        m("text", "in", "2026-11-30", "9:12 AM", { text: "Hello brother, November ending, free game please?" }),
+        m("text", "out", "2026-11-30", "9:20 AM", { text: "No brother. December also same rule — payment first." }),
+        m("text", "in", "2026-11-30", "10:15 PM", { text: "Okay brother, good night. I will try in December." }),
+        // Dec 1 — December starts, asks again
+        m("text", "in", "2026-12-01", "9:02 AM", { text: "Hi brother, December hello. Money almost ready." }),
+        m("text", "out", "2026-12-01", "9:08 AM", { text: "Hello brother, good. Send money, get VIP paper." }),
+        m("emoji", "in", "2026-12-01", "9:12 AM", { text: "😊" }),
+        // Dec 2 — cut call
+        m("text", "in", "2026-12-02", "9:25 AM", { text: "Hello brother, can you talk now?" }),
+        m("call", "out", "2026-12-02", "9:28 PM", { callType: "canceled", callDuration: "Tap to call again" }),
+        m("text", "out", "2026-12-02", "9:35 PM", { text: "Sorry brother, busy now. Message here please." }),
+        m("text", "in", "2026-12-02", "9:40 PM", { text: "Okay brother. Money sending this week." }),
+        // Dec 3 — missed call
+        m("text", "in", "2026-12-03", "8:50 AM", { text: "Hi brother, how are you today?" }),
+        m("call", "in", "2026-12-03", "8:05 PM", { callType: "missed", callDuration: "Tap to call back" }),
+        m("text", "out", "2026-12-03", "8:30 PM", { text: "Sorry brother, missed your call. Money ready?" }),
+        m("text", "in", "2026-12-03", "8:36 PM", { text: "Almost brother, few days more." }),
+        // Dec 4 — asks free one last time before payment week
+        m("text", "in", "2026-12-04", "9:18 AM", { text: "Hello brother, please free game today, last time asking." }),
+        m("text", "out", "2026-12-04", "9:25 AM", { text: "No brother, last time also no. You are sending money soon, wait." }),
+        m("voice", "in", "2026-12-04", "9:30 AM", { duration: 7, seed: 22 }),
+        // Dec 5 — thinking sticker, rate question
+        m("text", "in", "2026-12-05", "9:40 AM", { text: "Hi brother, what's today's rate?" }),
+        m("sticker", "in", "2026-12-05", "9:45 AM", { stickerId: "fun-think", stickerEmoji: "🤔", stickerBg: "linear-gradient(145deg,#e0c3fc,#8ec5fc)", stickerLabel: "Thinking", text: "🤔" }),
+        m("text", "out", "2026-12-05", "9:52 AM", { text: "Rate is good brother. Send today if you can." }),
+        // Dec 6 — incoming call
+        m("text", "out", "2026-12-06", "9:05 AM", { text: "Hello brother, morning hello." }),
+        m("call", "in", "2026-12-06", "9:12 PM", { callType: "incoming", callDuration: "2 min 48 sec" }),
+        m("text", "in", "2026-12-06", "9:18 PM", { text: "Talking was nice brother. Money soon, InshaAllah." }),
+        // Dec 7 — unanswered call
+        m("text", "in", "2026-12-07", "9:22 AM", { text: "Hi brother, please answer my call." }),
+        m("call", "in", "2026-12-07", "9:26 PM", { callType: "unanswered", callDuration: "Tap to call back" }),
+        m("text", "out", "2026-12-07", "9:40 PM", { text: "Sorry brother, was busy. Money ready?" }),
+        m("text", "in", "2026-12-07", "9:46 PM", { text: "Ready almost brother, sending this week." }),
+        // Dec 8 — video call
+        m("text", "in", "2026-12-08", "11:15 AM", { text: "Hello brother, video call today?" }),
+        m("call", "out", "2026-12-08", "10:02 PM", { callType: "video", callDuration: "5 min 40 sec" }),
+        m("text", "in", "2026-12-08", "10:09 PM", { text: "Video talk was very nice brother." }),
+        m("text", "out", "2026-12-08", "10:12 PM", { text: "Nice talking brother. Send money, VIP paper is waiting." }),
+        // Dec 9 — cut call
+        m("text", "in", "2026-12-09", "9:30 AM", { text: "Hi brother, morning hello." }),
+        m("call", "out", "2026-12-09", "9:34 PM", { callType: "canceled", callDuration: "Tap to call again" }),
+        m("text", "in", "2026-12-09", "9:40 PM", { text: "Brother, call cut again. No problem, I will send money." }),
+        // Dec 10 — voice promise
+        m("text", "out", "2026-12-10", "9:15 AM", { text: "Hello brother, how is money?" }),
+        m("voice", "in", "2026-12-10", "6:35 PM", { duration: 12, seed: 41 }),
+        m("text", "out", "2026-12-10", "6:42 PM", { text: "I heard brother. Good, send it soon." }),
+        // Dec 11 — missed call
+        m("text", "in", "2026-12-11", "8:35 AM", { text: "Hi brother, hello in the morning!" }),
+        m("call", "in", "2026-12-11", "8:48 PM", { callType: "missed", callDuration: "Tap to call back" }),
+        m("text", "out", "2026-12-11", "8:55 PM", { text: "Sorry brother. Tomorrow money?" }),
+        m("text", "in", "2026-12-11", "9:00 PM", { text: "Yes brother, very soon." }),
+        // Dec 12 — praying sticker, promise day
+        m("text", "in", "2026-12-12", "9:10 AM", { text: "Hello brother, I will send money tomorrow, InshaAllah." }),
+        m("sticker", "in", "2026-12-12", "9:16 AM", { stickerId: "wish-pray", stickerEmoji: "🙏", stickerBg: "linear-gradient(145deg,#ffe29f,#ffa751)", stickerLabel: "Pray", text: "🙏" }),
+        m("text", "out", "2026-12-12", "9:20 AM", { text: "Okay brother, I am waiting. VIP paper ready for you." }),
+        // Dec 13 — day before payment, outgoing call
+        m("text", "out", "2026-12-13", "9:18 AM", { text: "Hi brother, tomorrow payment, right?" }),
+        m("call", "out", "2026-12-13", "9:24 PM", { callType: "outgoing", callDuration: "1 min 56 sec" }),
+        m("text", "in", "2026-12-13", "9:30 PM", { text: "Yes brother, tomorrow I send it." }),
+        // Dec 14 — MONEY SENT day
+        m("text", "in", "2026-12-14", "9:02 AM", { text: "Assalamu alaikum brother, sending money today." }),
+        m("text", "out", "2026-12-14", "9:08 AM", { text: "Wa alaikum assalam brother, okay I am waiting." }),
+        m("text", "in", "2026-12-14", "4:32 PM", { text: "Brother, I have sent the money ✅" }),
+        m("text", "out", "2026-12-14", "4:35 PM", { text: "Received it brother, thank you. It arrived properly." }),
+        m("emoji", "in", "2026-12-14", "4:36 PM", { text: "😊" }),
+        m("text", "in", "2026-12-14", "4:38 PM", { text: "Thank you brother, many many thanks to you 🙏" }),
+        m("text", "out", "2026-12-14", "4:42 PM", { text: "Welcome brother. I will send your VIP paper on Dec 16." }),
+        m("text", "in", "2026-12-14", "10:45 PM", { text: "Okay brother, good night. Waiting for Dec 16." }),
+        // Dec 15 — waiting day, incoming call
+        m("text", "in", "2026-12-15", "9:05 AM", { text: "Hi brother, tomorrow VIP paper, right?" }),
+        m("call", "in", "2026-12-15", "9:10 PM", { callType: "incoming", callDuration: "2 min 20 sec" }),
+        m("text", "out", "2026-12-15", "9:16 PM", { text: "Yes brother, tomorrow. Be patient, paper is ready." }),
+        m("text", "in", "2026-12-15", "9:20 PM", { text: "Okay brother, thank you so much." }),
+        // Dec 16 — VIP PAPER + 100% WIN day
+        m("text", "in", "2026-12-16", "9:02 AM", { text: "Hello brother, morning hello. Today VIP paper?" }),
+        m("text", "out", "2026-12-16", "9:08 AM", { text: "Yes brother, sending now. Check your paper carefully." }),
+        m("image", "out", "2026-12-16", "9:10 AM", { image: "/ismail-vip-paper.jpg", caption: "Your VIP game paper ⭐" }),
+        m("text", "out", "2026-12-16", "9:12 AM", { text: "This is VIP paper brother, not normal game. Play carefully." }),
+        m("emoji", "in", "2026-12-16", "9:15 AM", { text: "🙏" }),
+        m("text", "in", "2026-12-16", "9:18 AM", { text: "Brother, I played. 100% win! Alhamdulillah!" }),
+        m("text", "out", "2026-12-16", "9:22 AM", { text: "MashaAllah brother, congratulations! 100% win, I told you VIP paper works." }),
+        m("sticker", "in", "2026-12-16", "9:25 AM", { stickerId: "wish-party", stickerEmoji: "🎉", stickerBg: "linear-gradient(145deg,#89f7fe,#66a6ff)", stickerLabel: "Party", text: "🎉" }),
+        m("voice", "out", "2026-12-16", "9:30 AM", { duration: 8, seed: 26 }),
+        m("text", "in", "2026-12-16", "5:15 PM", { text: "Brother, thank you so much. VIP paper is real gold!" }),
+        m("text", "out", "2026-12-16", "9:20 PM", { text: "Best wishes brother, play well and stay well 🎮" }),
+        m("text", "in", "2026-12-16", "10:58 PM", { text: "Thank you brother, good night. See you tomorrow!" }),
+      ],
+    },
     // "Ummeda" — a SEPARATE conversation from Ummeda Sailoo (below).
     // Full conversation Dec 3–26 (same long history as Ummeda Sailoo,
     // kept under this separate name), ending with the Dec 26 night
@@ -483,7 +731,7 @@ export function seedState(): StudioState {
   const contacts: Contact[] = shotContacts;
 
   return {
-    version: 5,
+    version: 6,
     theme: "light",
     editMode: false,
     myName: "Busaba Lamai",
