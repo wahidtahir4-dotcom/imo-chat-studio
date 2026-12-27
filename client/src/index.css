@@ -626,9 +626,12 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 
 /* Installed app (standalone): no fake status/navigation bars are rendered;
    only the phone's real system bars show. Keep safe-area padding so the
-   app header does not sit under the real status bar. */
-body.pwa-standalone .header{ padding-top:calc(6px + env(safe-area-inset-top,0px)); }
-body.pwa-standalone .imo-tabs{ padding-top:calc(10px + env(safe-area-inset-top,0px)); }
+   app header does not sit under the real status bar.
+   The Capacitor APK draws the WebView edge-to-edge, but some Android
+   versions report a 0px safe-area inset — so keep a minimum top padding
+   (28px ≈ status-bar height) and let env() grow it on taller cutouts. */
+body.pwa-standalone .header{ padding-top:max(28px, calc(6px + env(safe-area-inset-top,0px))); }
+body.pwa-standalone .imo-tabs{ padding-top:max(28px, calc(10px + env(safe-area-inset-top,0px))); }
 body.pwa-standalone .phone-screen,
 body.pwa-standalone .list-screen{ border:none; border-radius:0; box-shadow:none; }
 @media (min-width:520px){
@@ -636,8 +639,8 @@ body.pwa-standalone .list-screen{ border:none; border-radius:0; box-shadow:none;
   body.pwa-standalone .list-screen{ height:100vh; height:100dvh; }
 }
 @media (display-mode: standalone){
-  .header{ padding-top:calc(6px + env(safe-area-inset-top,0px)); }
-  .imo-tabs{ padding-top:calc(10px + env(safe-area-inset-top,0px)); }
+  .header{ padding-top:max(28px, calc(6px + env(safe-area-inset-top,0px))); }
+  .imo-tabs{ padding-top:max(28px, calc(10px + env(safe-area-inset-top,0px))); }
   .phone-screen, .list-screen{ border:none; border-radius:0; box-shadow:none; }
 }
 .me-diamond-badges{ display:inline-flex; gap:2px; align-items:center; flex:0 0 auto; }

@@ -352,7 +352,8 @@ export default function ImoStudio() {
   useEffect(() => {
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
-      (window.navigator as any).standalone === true;
+      (window.navigator as any).standalone === true ||
+      Capacitor.isNativePlatform();
     document.body.classList.toggle("pwa-standalone", standalone);
   }, []);
 
