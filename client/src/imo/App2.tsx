@@ -41,11 +41,48 @@ function loadState(): StudioState {
               saved.avatar = avMap[pname];
             }
             if (pname === "Ummeda Sailoo" && !saved.previewKind) saved.previewKind = "photo";
-            // Seed v3 daily-timeline refresh: merge the seed's daily
-            // hi-hello messages into the saved conversation so every
-            // date shows 2–3 check-ins. Saved messages always win on
-            // id collision; nothing the user added is ever removed.
-            if ((parsed.version || 0) < 3) {
+            // Seed v4: Samim/Wahid seed messages are now in English.
+            // The v3 seed used random ids, so merging by id would keep
+            // the old Bengali copies. Instead match saved messages to
+            // the English seed by their slot (kind|dir|date|time) and
+            // replace that slot's text/caption/label with the English
+            // seed version, keeping the saved id. Saved messages with
+            // no seed slot (user-added, incl. Jan 1, 2027 edits) are
+            // preserved untouched.
+            if ((parsed.version || 0) < 4 && (pname === "Samim" || pname === "Wahid")) {
+              const seedC = seedState().contacts.find((c) => c.name === pname);
+              if (seedC) {
+                const slotKey = (mm: ChatMessage) => `${mm.kind}|${mm.dir}|${mm.date}|${mm.time}`;
+                const seedQueues = new Map<string, ChatMessage[]>();
+                for (const sm of seedC.messages) {
+                  const q = seedQueues.get(slotKey(sm)) || [];
+                  q.push(sm);
+                  seedQueues.set(slotKey(sm), q);
+                }
+                const savedIdBySeedId = new Map<string, string>();
+                const usedSavedIds = new Set<string>();
+                for (const sm of saved.messages) {
+                  const q = seedQueues.get(slotKey(sm));
+                  const nextSeed = q?.find((s) => !savedIdBySeedId.has(s.id));
+                  if (nextSeed) {
+                    savedIdBySeedId.set(nextSeed.id, sm.id);
+                    usedSavedIds.add(sm.id);
+                  }
+                }
+                const merged: ChatMessage[] = seedC.messages.map((sm) => {
+                  const savedId = savedIdBySeedId.get(sm.id);
+                  return savedId ? { ...sm, id: savedId } : sm;
+                });
+                for (const sm of saved.messages) {
+                  if (!usedSavedIds.has(sm.id)) merged.push(sm);
+                }
+                saved.messages = sortMessages(merged);
+              }
+            } else if ((parsed.version || 0) < 3) {
+              // Seed v3 daily-timeline refresh: merge the seed's daily
+              // hi-hello messages into the saved conversation so every
+              // date shows 2–3 check-ins. Saved messages always win on
+              // id collision; nothing the user added is ever removed.
               const seedC = seedState().contacts.find((c) => c.name === pname);
               if (seedC) {
                 const byId = new Map<string, ChatMessage>();
@@ -64,7 +101,7 @@ function loadState(): StudioState {
             }
           }
         }
-        if ((parsed.version || 0) < 3) parsed.version = 3;
+        if ((parsed.version || 0) < 4) parsed.version = 4;
         // One-time migration (2026-12-27): the old demo contacts were
         // replaced by the screenshot contact list. Keep Ummeda Sailoo
         // (with her full message history) and any contact the user
