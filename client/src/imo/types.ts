@@ -468,6 +468,13 @@ export function fmtDatePill(iso: string): string {
   return `${MONTHS[mo - 1]} ${d}`;
 }
 
+/** Full date+time under every message, e.g. "Dec 20, 2026 · 4:32 PM". */
+export function fmtDateTime(iso: string, time: string): string {
+  const [y, mo, d] = iso.split("-").map(Number);
+  if (!y || !mo || !d) return time ? `${iso} · ${time}` : iso;
+  return `${MONTHS[mo - 1]} ${d}, ${y} · ${time}`;
+}
+
 export function fmtDur(sec?: number): string {
   const s = Math.max(0, Math.floor(sec || 0));
   const mm = Math.floor(s / 60);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChatMessage, Contact } from "./types";
-import { findSticker, fmtDatePill, fmtDur, sortMessages, STICKER_PACKS } from "./types";
+import { findSticker, fmtDateTime, fmtDur, sortMessages, STICKER_PACKS } from "./types";
 import { CallIcon, ContactAvatar, MyAvatar, Waveform } from "./bits";
 
 const QUICK = ["🎁", "💋", "🌹", "❤️", "😭", "😆", "💕"];
@@ -34,7 +34,7 @@ function Bubble({
   const out = m.dir === "out";
   const meta = (
     <span className="meta">
-      <span className="time">{m.time}</span>
+      <span className="time">{fmtDateTime(m.date, m.time)}</span>
       {out && <span className="read" />}
     </span>
   );
@@ -80,7 +80,7 @@ function Bubble({
           <div className="call-text">
             <div className="call-title-row">
               <span className="title">{callTitle(m)}</span>
-              <span className="call-time">{m.time}</span>
+              <span className="call-time">{fmtDateTime(m.date, m.time)}</span>
             </div>
             <div className="sub">{m.callDuration || "Tap to call again"}</div>
           </div>
@@ -97,7 +97,7 @@ function Bubble({
             <div className="photo-empty">🖼️ ছবি নেই</div>
           )}
           {m.isVideo && <span className="photo-play" aria-hidden><span className="tri" /></span>}
-          <span className="photo-time">{m.time}</span>
+          <span className="photo-time">{fmtDateTime(m.date, m.time)}</span>
         </div>
         {m.caption && <div className="photo-cap">{m.caption}</div>}
       </div>
@@ -112,14 +112,14 @@ function Bubble({
           <span className="sticker-emoji">{emoji}</span>
           {(m.stickerLabel || st?.label) && <span className="sticker-label">{m.stickerLabel || st?.label}</span>}
         </div>
-        <span className="time-pill">{m.time}</span>
+        <span className="time-pill">{fmtDateTime(m.date, m.time)}</span>
       </div>
     );
   } else {
     body = (
       <div className="big-emoji-wrap">
         <div className="big-emoji">{m.text || "😊"}</div>
-        <span className="time-pill">{m.time}</span>
+        <span className="time-pill">{fmtDateTime(m.date, m.time)}</span>
       </div>
     );
   }
@@ -211,12 +211,6 @@ export default function ChatScreen({
   // group messages by date (chronological order)
   const sortedMessages = sortMessages(contact.messages);
   const lastSeenId = [...sortedMessages].reverse().find((x) => x.dir === "out" && x.read)?.id;
-  const groups: { date: string; items: ChatMessage[] }[] = [];
-  for (const msg of sortedMessages) {
-    const g = groups.find((x) => x.date === msg.date);
-    if (g) g.items.push(msg);
-    else groups.push({ date: msg.date, items: [msg] });
-  }
 
   return (
     <div className="phone-screen">
@@ -261,24 +255,19 @@ export default function ChatScreen({
 
       {/* chat */}
       <div className="chat" ref={chatRef} onScroll={handleScroll}>
-        {groups.map((g) => (
-          <div key={g.date} className="contents">
-            <div className="date-pill">{fmtDatePill(g.date)}</div>
-            {g.items.map((msg) => (
-              <Bubble
-                key={msg.id}
-                m={msg}
-                contact={contact}
-                myAvatar={myAvatar}
-                myName={myName}
-                onEdit={onEditMessage}
-                editing={editMode}
-                playing={playingId === msg.id}
-                onPlay={handlePlay}
-                seenAvatar={msg.id === lastSeenId}
-              />
-            ))}
-          </div>
+        {sortedMessages.map((msg) => (
+          <Bubble
+            key={msg.id}
+            m={msg}
+            contact={contact}
+            myAvatar={myAvatar}
+            myName={myName}
+            onEdit={onEditMessage}
+            editing={editMode}
+            playing={playingId === msg.id}
+            onPlay={handlePlay}
+            seenAvatar={msg.id === lastSeenId}
+          />
         ))}
         {contact.messages.length === 0 && (
           <div className="empty-chat">এই চ্যাটে এখনো কোনো মেসেজ নেই।{editMode && (<><br />✏️ এডিট মোডে গিয়ে মেসেজ যোগ করুন।</>)}</div>
