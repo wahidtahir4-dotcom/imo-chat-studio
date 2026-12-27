@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Imo Chat Studio</string>
+    <string name="title_activity_main">Imo Chat Studio</string>
+    <string name="package_name">com.imostudio.chat</string>
+    <string name="custom_url_scheme">com.imostudio.chat</string>
+</resources>

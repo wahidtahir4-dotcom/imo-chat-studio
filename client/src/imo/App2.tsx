@@ -18,15 +18,17 @@ function loadState(): StudioState {
       if (parsed && Array.isArray(parsed.contacts)) {
         if (parsed.theme === undefined) parsed.theme = "light";
         if (parsed.editMode === undefined) parsed.editMode = false;
-        // FOUR protected conversations that must never be mixed up or deleted:
+        // FIVE protected conversations that must never be mixed up or deleted:
         //  • "Ummeda Sailoo" — the long Dec 3–26 history (avatar av04, Photo preview)
         //  • "Ummeda" — yesterday's separate chat (2026-12-26, avatar av23)
         //  • "Samim" — talking since Dec 1, money sent Dec 20 (avatar av24)
         //  • "Wahid" — money sent Dec 22, then given a game paper (avatar av25)
+        //  • "Ismail" — Saudi expatriate; daily free-game requests Nov 1–Dec 13,
+        //    money sent Dec 14, VIP game paper + 100% win Dec 16 (avatar av26)
         // If an older save lost either one (deleted/reset/imported), restore
         // that exact contact from the seed. Existing messages always win,
         // and each name keeps only its own messages.
-        const PROTECTED_NAMES = ["Ummeda Sailoo", "Ummeda", "Samim", "Wahid"];
+        const PROTECTED_NAMES = ["Ummeda Sailoo", "Ummeda", "Samim", "Wahid", "Ismail"];
         for (const pname of PROTECTED_NAMES) {
           const saved = parsed.contacts.find((c) => c.name === pname);
           if (saved) {
@@ -37,10 +39,121 @@ function loadState(): StudioState {
                 "Ummeda": "/avatars/av23.png",
                 "Samim": "/avatars/av24.png",
                 "Wahid": "/avatars/av25.png",
+                "Ismail": "/avatars/av26.png",
               };
               saved.avatar = avMap[pname];
             }
             if (pname === "Ummeda Sailoo" && !saved.previewKind) saved.previewKind = "photo";
+            // Seed v7: Ismail now messages the Thai Madam profile and calls
+            // her Sister/Madam (never "brother"). Story: VIP number never
+            // below 1200 riyal → 50% discount = 600 → after many days Madam
+            // waives another 200 → 400 riyal only, paid Dec 14, VIP paper
+            // Dec 16, 100% win. Slots (kind|dir|date|time) are unchanged,
+            // so match saved messages to the v7 seed by slot, replace the
+            // old "brother" seed texts with the new Sister/Madam texts
+            // (keeping saved ids), and preserve any user-added messages.
+            if ((parsed.version || 0) < 7 && pname === "Ismail") {
+              const seedC = seedState().contacts.find((c) => c.name === pname);
+              if (seedC) {
+                const slotKey = (mm: ChatMessage) => `${mm.kind}|${mm.dir}|${mm.date}|${mm.time}`;
+                const seedQueues = new Map<string, ChatMessage[]>();
+                for (const sm of seedC.messages) {
+                  const q = seedQueues.get(slotKey(sm)) || [];
+                  q.push(sm);
+                  seedQueues.set(slotKey(sm), q);
+                }
+                const savedIdBySeedId = new Map<string, string>();
+                const usedSavedIds = new Set<string>();
+                for (const sm of saved.messages) {
+                  const q = seedQueues.get(slotKey(sm));
+                  const nextSeed = q?.find((s) => !savedIdBySeedId.has(s.id));
+                  if (nextSeed) {
+                    savedIdBySeedId.set(nextSeed.id, sm.id);
+                    usedSavedIds.add(sm.id);
+                  }
+                }
+                const merged: ChatMessage[] = seedC.messages.map((sm) => {
+                  const savedId = savedIdBySeedId.get(sm.id);
+                  return savedId ? { ...sm, id: savedId } : sm;
+                });
+                for (const sm of saved.messages) {
+                  if (!usedSavedIds.has(sm.id)) merged.push(sm);
+                }
+                saved.messages = sortMessages(merged);
+              }
+            }
+            // Seed v6: new protected "Ismail" conversation (Nov 1–Dec 16).
+            // Older saves have no Ismail contact at all, so the missing-
+            // contact branch below restores the full seed. If a partial
+            // Ismail save exists, fill any missing seed slots by
+            // kind|dir|date|time, preserving user-added messages.
+            if ((parsed.version || 0) < 6 && pname === "Ismail") {
+              const seedC = seedState().contacts.find((c) => c.name === pname);
+              if (seedC) {
+                const slotKey = (mm: ChatMessage) => `${mm.kind}|${mm.dir}|${mm.date}|${mm.time}`;
+                const seedQueues = new Map<string, ChatMessage[]>();
+                for (const sm of seedC.messages) {
+                  const q = seedQueues.get(slotKey(sm)) || [];
+                  q.push(sm);
+                  seedQueues.set(slotKey(sm), q);
+                }
+                const savedIdBySeedId = new Map<string, string>();
+                const usedSavedIds = new Set<string>();
+                for (const sm of saved.messages) {
+                  const q = seedQueues.get(slotKey(sm));
+                  const nextSeed = q?.find((s) => !savedIdBySeedId.has(s.id));
+                  if (nextSeed) {
+                    savedIdBySeedId.set(nextSeed.id, sm.id);
+                    usedSavedIds.add(sm.id);
+                  }
+                }
+                const merged: ChatMessage[] = seedC.messages.map((sm) => {
+                  const savedId = savedIdBySeedId.get(sm.id);
+                  return savedId ? { ...sm, id: savedId } : sm;
+                });
+                for (const sm of saved.messages) {
+                  if (!usedSavedIds.has(sm.id)) merged.push(sm);
+                }
+                saved.messages = sortMessages(merged);
+              }
+            }
+            // Seed v5: "Ummeda" now carries the full Dec 3–26 history
+            // (29 messages) plus the Dec 26 night game chat (6), 35 in
+            // total. Older saves only have the Dec 26 game chat (6), so
+            // the full conversation looked missing. Match saved messages
+            // to the v5 seed by slot (kind|dir|date|time), keep saved ids
+            // for matched slots, add any missing seed slots, and preserve
+            // user-added messages that have no seed slot untouched.
+            if ((parsed.version || 0) < 5 && pname === "Ummeda") {
+              const seedC = seedState().contacts.find((c) => c.name === pname);
+              if (seedC) {
+                const slotKey = (mm: ChatMessage) => `${mm.kind}|${mm.dir}|${mm.date}|${mm.time}`;
+                const seedQueues = new Map<string, ChatMessage[]>();
+                for (const sm of seedC.messages) {
+                  const q = seedQueues.get(slotKey(sm)) || [];
+                  q.push(sm);
+                  seedQueues.set(slotKey(sm), q);
+                }
+                const savedIdBySeedId = new Map<string, string>();
+                const usedSavedIds = new Set<string>();
+                for (const sm of saved.messages) {
+                  const q = seedQueues.get(slotKey(sm));
+                  const nextSeed = q?.find((s) => !savedIdBySeedId.has(s.id));
+                  if (nextSeed) {
+                    savedIdBySeedId.set(nextSeed.id, sm.id);
+                    usedSavedIds.add(sm.id);
+                  }
+                }
+                const merged: ChatMessage[] = seedC.messages.map((sm) => {
+                  const savedId = savedIdBySeedId.get(sm.id);
+                  return savedId ? { ...sm, id: savedId } : sm;
+                });
+                for (const sm of saved.messages) {
+                  if (!usedSavedIds.has(sm.id)) merged.push(sm);
+                }
+                saved.messages = sortMessages(merged);
+              }
+            }
             // Seed v4: Samim/Wahid seed messages are now in English.
             // The v3 seed used random ids, so merging by id would keep
             // the old Bengali copies. Instead match saved messages to
@@ -101,7 +214,7 @@ function loadState(): StudioState {
             }
           }
         }
-        if ((parsed.version || 0) < 4) parsed.version = 4;
+        if ((parsed.version || 0) < 7) parsed.version = 7;
         // One-time migration (2026-12-27): the old demo contacts were
         // replaced by the screenshot contact list. Keep Ummeda Sailoo
         // (with her full message history) and any contact the user
@@ -284,7 +397,7 @@ export default function ImoStudio() {
 
   const deleteContact = (id: string) => {
     const target = state.contacts.find((c) => c.id === id);
-    if (target?.protected || ["Ummeda Sailoo", "Ummeda", "Samim", "Wahid"].includes(target?.name || "")) {
+    if (target?.protected || ["Ummeda Sailoo", "Ummeda", "Samim", "Wahid", "Ismail"].includes(target?.name || "")) {
       setToast(`🔒 ${target?.name}-এর conversation মুছে ফেলা যাবে না`);
       return;
     }
@@ -368,9 +481,9 @@ export default function ImoStudio() {
         if (!parsed || !Array.isArray(parsed.contacts)) throw new Error("bad");
         // Protected: a backup must not wipe any protected conversation.
         // Each protected name merges only with its own current messages
-        // (Ummeda ≠ Ummeda Sailoo ≠ Samim ≠ Wahid), so Jan 1, 2027 edits
+        // (Ummeda ≠ Ummeda Sailoo ≠ Samim ≠ Wahid ≠ Ismail), so Jan 1, 2027 edits
         // are never lost.
-        for (const pname of ["Ummeda Sailoo", "Ummeda", "Samim", "Wahid"]) {
+        for (const pname of ["Ummeda Sailoo", "Ummeda", "Samim", "Wahid", "Ismail"]) {
           const imp = parsed.contacts.find((c) => c.name === pname);
           const cur = state.contacts.find((c) => c.name === pname);
           if (imp) {
