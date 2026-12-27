@@ -225,31 +225,106 @@ export function seedState(): StudioState {
       avatar: "/avatars/av24.png",
       protected: true,
       messages: [
-        m("text", "in", "2026-12-01", "8:12 PM", { text: "আসসালামু আলাইকুম ভাই, কেমন আছেন?" }),
-        m("text", "out", "2026-12-01", "8:15 PM", { text: "ওয়ালাইকুম আসসালাম, আলহামদুলিল্লাহ ভালো। আপনি কেমন আছেন?" }),
-        m("text", "in", "2026-12-01", "8:16 PM", { text: "ভাই গেমটা খেলতে চাই, কিভাবে খেলবো একটু বলবেন?" }),
-        m("voice", "out", "2026-12-01", "8:20 PM", { duration: 18, seed: 41 }),
-        m("emoji", "in", "2026-12-01", "8:21 PM", { text: "🙏" }),
+        // Dec 1 — first day: morning hi, afternoon questions, night call
+        m("text", "in", "2026-12-01", "9:02 AM", { text: "আসসালামু আলাইকুম ভাই, কেমন আছেন?" }),
+        m("text", "out", "2026-12-01", "9:05 AM", { text: "ওয়ালাইকুম আসসালাম, আলহামদুলিল্লাহ ভালো। আপনি কেমন আছেন?" }),
+        m("text", "in", "2026-12-01", "2:14 PM", { text: "ভাই গেমটা খেলতে চাই, কিভাবে খেলবো একটু বলবেন?" }),
+        m("voice", "out", "2026-12-01", "2:20 PM", { duration: 18, seed: 41 }),
+        m("emoji", "in", "2026-12-01", "2:21 PM", { text: "🙏" }),
         m("call", "in", "2026-12-01", "9:05 PM", { callType: "incoming", callDuration: "3 min 12 sec" }),
-        m("text", "in", "2026-12-03", "7:40 PM", { text: "ভাই টাকা কবে পাঠাবো, রেটটা কত এখন?" }),
-        m("text", "out", "2026-12-03", "7:44 PM", { text: "আজকের রেটে পাঠিয়ে দিন, আমি কনফার্ম করে দেবো।" }),
+        m("text", "out", "2026-12-01", "9:09 PM", { text: "কথা হয়ে ভালো লাগলো ভাই, কাল আবার কথা হবে।" }),
+        // Dec 2 — morning hello, noon rate question, night good night
+        m("text", "in", "2026-12-02", "8:40 AM", { text: "হ্যালো ভাই, সকাল সকাল কেমন আছেন?" }),
+        m("text", "out", "2026-12-02", "8:45 AM", { text: "হ্যালো ভাই, ভালো আছি। আপনি বলুন।" }),
+        m("text", "in", "2026-12-02", "1:18 PM", { text: "ভাই আজকের রেট কত? টাকা কবে পাঠাবো?" }),
+        m("text", "out", "2026-12-02", "1:22 PM", { text: "রেট আজ ভালো আছে, কাল পাঠিয়ে দিলেই হবে।" }),
+        m("text", "in", "2026-12-02", "10:05 PM", { text: "ঠিক আছে ভাই, শুভ রাত্রি।" }),
+        // Dec 3 — hi again, voice talk, sticker
+        m("text", "out", "2026-12-03", "9:12 AM", { text: "হাই ভাই, আজ কেমন আছেন?" }),
+        m("text", "in", "2026-12-03", "9:15 AM", { text: "হ্যালো ভাই, আলহামদুলিল্লাহ ভালো।" }),
         m("voice", "in", "2026-12-03", "7:46 PM", { duration: 9, seed: 12 }),
+        m("text", "out", "2026-12-03", "7:50 PM", { text: "শুনলাম ভাই, চিন্তা করবেন না।" }),
+        m("sticker", "in", "2026-12-03", "7:52 PM", { stickerId: "wish-thumb", stickerEmoji: "👍", stickerBg: "linear-gradient(145deg,#a8edea,#fed6e3)", stickerLabel: "ভালো", text: "👍" }),
+        // Dec 4 — short daily check-ins
+        m("text", "in", "2026-12-04", "10:03 AM", { text: "হাই ভাই, আজও ভালো আছেন তো?" }),
+        m("text", "out", "2026-12-04", "10:10 AM", { text: "হ্যাঁ ভাই ভালো আছি। আপনি খেয়েছেন?" }),
+        m("text", "in", "2026-12-04", "4:25 PM", { text: "খেয়েছি ভাই। টাকা এই সপ্তাহেই পাঠাচ্ছি।" }),
+        m("emoji", "out", "2026-12-04", "4:27 PM", { text: "😊" }),
+        // Dec 5 — thinking sticker day, reassurance
+        m("text", "in", "2026-12-05", "9:30 AM", { text: "হ্যালো ভাই, সকালে কেমন লাগছে?" }),
         m("sticker", "in", "2026-12-05", "2:15 PM", { stickerId: "fun-think", stickerEmoji: "🤔", stickerBg: "linear-gradient(145deg,#e0c3fc,#8ec5fc)", stickerLabel: "ভাবনা", text: "🤔" }),
         m("text", "out", "2026-12-05", "2:18 PM", { text: "চিন্তা করবেন না, সব ঠিক আছে।" }),
+        m("text", "in", "2026-12-05", "9:40 PM", { text: "ধন্যবাদ ভাই, নিশ্চিন্ত হলাম। শুভ রাত্রি।" }),
+        // Dec 6 — quick hello day
+        m("text", "out", "2026-12-06", "8:55 AM", { text: "হ্যালো ভাই, আজকের দিন কেমন যাচ্ছে?" }),
+        m("text", "in", "2026-12-06", "9:02 AM", { text: "ভালোই ভাই। আপনি ব্যস্ত নাকি?" }),
+        m("voice", "out", "2026-12-06", "9:06 AM", { duration: 8, seed: 15 }),
+        // Dec 7 — video call day
+        m("text", "in", "2026-12-07", "11:15 AM", { text: "হাই ভাই, আজ একটু কথা বলা যাবে?" }),
+        m("text", "out", "2026-12-07", "11:20 AM", { text: "হ্যাঁ ভাই বলুন, শুনছি।" }),
         m("call", "out", "2026-12-07", "10:02 PM", { callType: "video", callDuration: "5 min 40 sec" }),
-        m("text", "in", "2026-12-10", "6:30 PM", { text: "ভাই আমার বন্ধুও খেলতে চায়, ওকে একটু বলে দেবেন?" }),
+        m("text", "in", "2026-12-07", "10:09 PM", { text: "ভিডিওতে কথা হয়ে খুব ভালো লাগলো ভাই।" }),
+        // Dec 8 — quiet check-in
+        m("text", "in", "2026-12-08", "9:48 AM", { text: "হ্যালো ভাই, ঘুম ভালো হয়েছে তো?" }),
+        m("text", "out", "2026-12-08", "12:30 PM", { text: "হ্যাঁ ভাই, একদম ফ্রেশ। আজ টাকার ব্যাপারটা দেখুন।" }),
+        m("text", "in", "2026-12-08", "8:15 PM", { text: "দেখছি ভাই, দুই একদিনের মধ্যে পাঠাবো।" }),
+        // Dec 9 — friend question day
+        m("text", "out", "2026-12-09", "9:20 AM", { text: "হাই ভাই, সকালের হ্যালো রইলো।" }),
+        m("text", "in", "2026-12-09", "3:40 PM", { text: "হ্যালো ভাই, আমার বন্ধুও খেলতে চায়।" }),
+        m("text", "out", "2026-12-09", "3:45 PM", { text: "সমস্যা নেই ভাই, ওকেও বুঝিয়ে দেবো।" }),
+        m("emoji", "in", "2026-12-09", "3:46 PM", { text: "🙏" }),
+        // Dec 10 — voice explanation day
+        m("text", "in", "2026-12-10", "10:05 AM", { text: "হ্যালো ভাই, আজ কেমন আছেন?" }),
         m("voice", "out", "2026-12-10", "6:35 PM", { duration: 14, seed: 27 }),
+        m("text", "in", "2026-12-10", "6:40 PM", { text: "বুঝেছি ভাই, পরিষ্কার হয়ে গেছে।" }),
+        m("text", "out", "2026-12-10", "10:12 PM", { text: "ভালো ভাই, শুভ রাত্রি।" }),
+        // Dec 11 — short hello day
+        m("text", "in", "2026-12-11", "8:35 AM", { text: "হাই ভাই, সকালে হ্যালো!" }),
+        m("text", "out", "2026-12-11", "8:40 AM", { text: "হ্যালো ভাই, সকাল মুবারক।" }),
+        m("text", "in", "2026-12-11", "5:22 PM", { text: "টাকাটা কাল পাঠাচ্ছি ভাই, রেডি করে রেখেছি।" }),
+        // Dec 12 — heart emoji day
+        m("text", "out", "2026-12-12", "9:00 AM", { text: "হাই ভাই, আজ কেমন আছেন?" }),
         m("emoji", "out", "2026-12-12", "9:10 PM", { text: "❤️" }),
+        m("text", "in", "2026-12-12", "9:14 PM", { text: "ভাই আপনিও ভালো থাকবেন সবসময়।" }),
+        // Dec 13 — waiting day
+        m("text", "in", "2026-12-13", "10:18 AM", { text: "হ্যালো ভাই, আজও অপেক্ষায় আছি।" }),
+        m("text", "out", "2026-12-13", "10:25 AM", { text: "ধৈর্য ধরুন ভাই, হয়ে যাবে ইনশাআল্লাহ।" }),
+        m("voice", "in", "2026-12-13", "7:30 PM", { duration: 10, seed: 22 }),
+        // Dec 14 — missed call day
+        m("text", "in", "2026-12-14", "9:05 AM", { text: "হাই ভাই, সকালে কেমন আছেন?" }),
         m("call", "in", "2026-12-14", "8:48 PM", { callType: "missed", callDuration: "Tap to call back" }),
         m("text", "out", "2026-12-14", "8:52 PM", { text: "ভাই ফোনে ছিলাম, পরে কল দিচ্ছি।" }),
+        m("text", "in", "2026-12-14", "8:55 PM", { text: "সমস্যা নেই ভাই, আমি আছি।" }),
+        // Dec 15 — outgoing call day
+        m("text", "out", "2026-12-15", "9:30 AM", { text: "হ্যালো ভাই, আজকের হ্যালো রইলো।" }),
         m("call", "out", "2026-12-15", "9:20 PM", { callType: "outgoing", callDuration: "2 min 5 sec" }),
+        m("text", "in", "2026-12-15", "9:24 PM", { text: "কথা হয়ে ভালো লাগলো ভাই।" }),
+        // Dec 16 — family check-in day
+        m("text", "in", "2026-12-16", "8:50 AM", { text: "হাই ভাই, পরিবারের সবাই ভালো তো?" }),
+        m("text", "out", "2026-12-16", "8:58 AM", { text: "আলহামদুলিল্লাহ সবাই ভালো। আপনাদের সবাই কেমন?" }),
+        m("text", "in", "2026-12-16", "6:15 PM", { text: "আমরাও ভালো ভাই, ধন্যবাদ জিজ্ঞেস করার জন্য।" }),
+        // Dec 17 — almost ready day
+        m("text", "out", "2026-12-17", "9:40 AM", { text: "হ্যালো ভাই, টাকার খবর কী?" }),
+        m("text", "in", "2026-12-17", "9:45 AM", { text: "প্রায় রেডি ভাই, দুই দিনের মধ্যে পাঠাবো।" }),
+        m("emoji", "in", "2026-12-17", "9:46 PM", { text: "😊" }),
+        // Dec 18 — promise day
+        m("text", "in", "2026-12-18", "9:12 AM", { text: "হাই ভাই, সকালে হ্যালো।" }),
         m("text", "in", "2026-12-18", "7:05 PM", { text: "ভাই এই সপ্তাহে পাঠিয়ে দিচ্ছি ইনশাআল্লাহ।" }),
         m("text", "out", "2026-12-18", "7:08 PM", { text: "ঠিক আছে ভাই, অপেক্ষা করছি।" }),
+        m("text", "in", "2026-12-18", "11:30 PM", { text: "শুভ রাত্রি ভাই, কালই পাঠাচ্ছি।" }),
+        // Dec 19 — day before payment
+        m("text", "out", "2026-12-19", "9:15 AM", { text: "হ্যালো ভাই, আজ কেমন আছেন?" }),
+        m("text", "in", "2026-12-19", "9:20 AM", { text: "ভালো ভাই। কাল সকালে টাকা পাঠিয়ে দেবো।" }),
+        m("voice", "out", "2026-12-19", "9:25 AM", { duration: 6, seed: 18 }),
+        // Dec 20 — money sent day: morning hi, afternoon payment, thanks
+        m("text", "in", "2026-12-20", "9:02 AM", { text: "হাই ভাই, সকালে হ্যালো। আজই পাঠাচ্ছি।" }),
+        m("text", "out", "2026-12-20", "9:08 AM", { text: "হ্যালো ভাই, ঠিক আছে অপেক্ষা করছি।" }),
         m("text", "in", "2026-12-20", "4:32 PM", { text: "ভাই টাকা পাঠিয়ে দিয়েছি ✅" }),
         m("text", "out", "2026-12-20", "4:35 PM", { text: "পেয়েছি ভাই, ধন্যবাদ। ঠিকমতো পৌঁছেছে।" }),
         m("emoji", "in", "2026-12-20", "4:36 PM", { text: "😊" }),
         m("text", "in", "2026-12-20", "4:38 PM", { text: "ধন্যবাদ ভাই আপনাকে অনেক অনেক ধন্যবাদ 🙏" }),
         m("voice", "out", "2026-12-20", "4:40 PM", { duration: 7, seed: 33 }),
+        m("text", "in", "2026-12-20", "10:45 PM", { text: "শুভ রাত্রি ভাই, ভালো থাকবেন।" }),
       ],
     },
     // "Wahid" — separate protected conversation (like Ummeda).
@@ -266,21 +341,39 @@ export function seedState(): StudioState {
       avatar: "/avatars/av25.png",
       protected: true,
       messages: [
-        m("text", "in", "2026-12-19", "9:14 PM", { text: "ভাই আসসালামু আলাইকুম, গেম খেলতে চাই।" }),
-        m("text", "out", "2026-12-19", "9:18 PM", { text: "ওয়ালাইকুম আসসালাম, ঠিক আছে ভাই। টাকা পাঠালে গেম পেপার দিয়ে দেবো।" }),
+        // Dec 19 — first day: morning hi, afternoon game question, night voice
+        m("text", "in", "2026-12-19", "9:02 AM", { text: "আসসালামু আলাইকুম ভাই, কেমন আছেন?" }),
+        m("text", "out", "2026-12-19", "9:08 AM", { text: "ওয়ালাইকুম আসসালাম, আলহামদুলিল্লাহ ভালো।" }),
+        m("text", "in", "2026-12-19", "2:20 PM", { text: "ভাই গেম খেলতে চাই, কিভাবে শুরু করবো?" }),
+        m("text", "out", "2026-12-19", "2:25 PM", { text: "টাকা পাঠালে গেম পেপার দিয়ে দেবো ভাই, চিন্তা নেই।" }),
         m("voice", "in", "2026-12-19", "9:20 PM", { duration: 11, seed: 19 }),
+        m("text", "out", "2026-12-19", "9:24 PM", { text: "শুনলাম ভাই, কাল কথা হবে আবার।" }),
+        // Dec 20 — morning hello, afternoon missed call, night reply
+        m("text", "in", "2026-12-20", "8:45 AM", { text: "হ্যালো ভাই, সকাল সকাল কেমন আছেন?" }),
+        m("text", "out", "2026-12-20", "8:50 AM", { text: "হ্যালো ভাই, ভালো আছি। আপনি বলুন।" }),
         m("call", "in", "2026-12-20", "8:05 PM", { callType: "missed", callDuration: "Tap to call back" }),
         m("text", "out", "2026-12-20", "8:30 PM", { text: "ভাই মেসেজ পেয়েছি, কালকের মধ্যে পাঠিয়ে দিন।" }),
+        m("text", "in", "2026-12-20", "8:34 PM", { text: "ঠিক আছে ভাই, কালই পাঠাচ্ছি।" }),
+        // Dec 21 — morning hi, noon sticker, night video call
+        m("text", "in", "2026-12-21", "9:10 AM", { text: "হাই ভাই, আজ কেমন আছেন?" }),
+        m("text", "out", "2026-12-21", "9:16 AM", { text: "হ্যালো ভাই, ভালো আছি। টাকা রেডি তো?" }),
         m("sticker", "in", "2026-12-21", "1:12 PM", { stickerId: "wish-thumb", stickerEmoji: "👍", stickerBg: "linear-gradient(145deg,#a8edea,#fed6e3)", stickerLabel: "ভালো", text: "👍" }),
+        m("text", "in", "2026-12-21", "1:15 PM", { text: "রেডি ভাই, কাল সকালে পাঠাবো।" }),
         m("call", "out", "2026-12-21", "9:44 PM", { callType: "video", callDuration: "4 min 18 sec" }),
+        m("text", "in", "2026-12-21", "9:50 PM", { text: "ভিডিওতে কথা হয়ে ভালো লাগলো ভাই।" }),
+        // Dec 22 — money + game paper day: morning hi, payment, paper, thanks, night
+        m("text", "in", "2026-12-22", "8:30 AM", { text: "হ্যালো ভাই, সকালে হ্যালো। আজ পাঠাচ্ছি।" }),
+        m("text", "out", "2026-12-22", "8:36 AM", { text: "হ্যালো ভাই, ঠিক আছে অপেক্ষা করছি।" }),
         m("text", "in", "2026-12-22", "11:26 AM", { text: "ভাই টাকা পাঠিয়ে দিয়েছি, দেখেন তো পেয়েছেন কিনা?" }),
         m("text", "out", "2026-12-22", "11:30 AM", { text: "হ্যাঁ ভাই পেয়েছি, ধন্যবাদ। এখন গেম পেপার পাঠাচ্ছি।" }),
         m("image", "out", "2026-12-22", "11:31 AM", { image: "/wahid-game-paper.jpg", caption: "আপনার গেম পেপার 🎮" }),
         m("emoji", "in", "2026-12-22", "11:33 AM", { text: "🙏" }),
         m("text", "in", "2026-12-22", "11:34 AM", { text: "পেয়েছি ভাই ধন্যবাদ, খেলছি এখন।" }),
         m("voice", "out", "2026-12-22", "11:36 AM", { duration: 6, seed: 8 }),
+        m("text", "in", "2026-12-22", "5:15 PM", { text: "ভাই খেলা চলছে, আপনার কথা মতোই খেলছি।" }),
         m("call", "in", "2026-12-22", "9:15 PM", { callType: "blocked", callDuration: "Blocked from calling" }),
         m("text", "out", "2026-12-22", "9:20 PM", { text: "শুভকামনা ভাই, ভালো খেলুন 🎮" }),
+        m("text", "in", "2026-12-22", "10:58 PM", { text: "ধন্যবাদ ভাই, শুভ রাত্রি।" }),
       ],
     },
     // "Ummeda" — a SEPARATE conversation from Ummeda Sailoo (below).
@@ -356,7 +449,7 @@ export function seedState(): StudioState {
   const contacts: Contact[] = shotContacts;
 
   return {
-    version: 2,
+    version: 3,
     theme: "light",
     editMode: false,
     myName: "Busaba Lamai",

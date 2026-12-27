@@ -41,6 +41,19 @@ function loadState(): StudioState {
               saved.avatar = avMap[pname];
             }
             if (pname === "Ummeda Sailoo" && !saved.previewKind) saved.previewKind = "photo";
+            // Seed v3 daily-timeline refresh: merge the seed's daily
+            // hi-hello messages into the saved conversation so every
+            // date shows 2–3 check-ins. Saved messages always win on
+            // id collision; nothing the user added is ever removed.
+            if ((parsed.version || 0) < 3) {
+              const seedC = seedState().contacts.find((c) => c.name === pname);
+              if (seedC) {
+                const byId = new Map<string, ChatMessage>();
+                for (const mm of seedC.messages) byId.set(mm.id, mm);
+                for (const mm of saved.messages) byId.set(mm.id, mm);
+                saved.messages = sortMessages([...byId.values()]);
+              }
+            }
           } else {
             const fresh = seedState();
             const seedC = fresh.contacts.find((c) => c.name === pname);
@@ -51,6 +64,7 @@ function loadState(): StudioState {
             }
           }
         }
+        if ((parsed.version || 0) < 3) parsed.version = 3;
         // One-time migration (2026-12-27): the old demo contacts were
         // replaced by the screenshot contact list. Keep Ummeda Sailoo
         // (with her full message history) and any contact the user
