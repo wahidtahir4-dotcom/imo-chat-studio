@@ -211,6 +211,28 @@ export function seedState(): StudioState {
   });
 
   const shotContacts: Contact[] = [
+    // "Ummeda" — a SEPARATE conversation from Ummeda Sailoo (below).
+    // Yesterday's chat (2026-12-26) from the collaborator's screenshot:
+    // game image + "235=== 200 riyal straight" exchange at 10:33–10:35 PM.
+    // Protected just like Ummeda Sailoo so neither can be deleted or mixed up.
+    {
+      id: uid(),
+      name: "Ummeda",
+      relation: "",
+      statusText: "Last seen 7:11 PM",
+      lastSeen: "Last seen 7:11 PM",
+      verified: true,
+      avatar: "/avatars/av23.png",
+      protected: true,
+      messages: [
+        m("image", "out", "2026-12-26", "10:33 PM", { image: "/ummeda-game.jpg" }),
+        m("text", "out", "2026-12-26", "10:34 PM", { text: "235=== 200 riyal straight" }),
+        m("text", "in", "2026-12-26", "10:34 PM", { text: "100% sure?" }),
+        m("text", "out", "2026-12-26", "10:34 PM", { text: "Guarantee" }),
+        m("text", "out", "2026-12-26", "10:35 PM", { text: "Don't worry" }),
+        m("text", "out", "2026-12-26", "10:35 PM", { text: "Play good luck" }),
+      ],
+    },
     shot("Shano", "av00", "2026-12-25", "9:10 AM",
       m("text", "out", "2026-12-25", "9:12 AM", { text: "From" }), { verified: true, pinned: true }),
     shot("A Fff", "av01", "2026-12-25", "10:02 AM",
