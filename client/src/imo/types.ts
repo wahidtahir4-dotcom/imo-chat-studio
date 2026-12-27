@@ -109,6 +109,8 @@ export interface Contact {
   unread?: number;
   /** Chat-list preview override: "photo" shows 📷 Photo, "tap" shows Tap to view */
   previewKind?: "photo" | "tap";
+  /** Protected contact — cannot be deleted (Ummeda Sailoo's conversation) */
+  protected?: boolean;
   messages: ChatMessage[];
 }
 
@@ -146,6 +148,7 @@ export function seedState(): StudioState {
     verified: true,
     avatar: "/avatars/av04.png",
     previewKind: "photo",
+    protected: true,
     messages: [
       m("call", "in", "2026-12-03", "10:10 PM", { callType: "missed", callDuration: "Tap to call back" }),
       m("emoji", "in", "2026-12-03", "10:14 PM", { text: "🙏" }),
@@ -172,10 +175,10 @@ export function seedState(): StudioState {
       m("call", "out", "2026-12-07", "9:24 PM", { callType: "outgoing", callDuration: "2 min 1 sec" }),
       m("voice", "out", "2026-12-07", "9:24 PM", { duration: 2, seed: 22 }),
       m("voice", "out", "2026-12-07", "9:26 PM", { duration: 5, seed: 25 }),
-      m("call", "out", "2026-12-25", "6:50 PM", { callType: "canceled", callDuration: "Tap to call again" }),
-      m("voice", "out", "2026-12-25", "6:50 PM", { duration: 6, seed: 26 }),
-      m("call", "out", "2026-12-25", "6:53 PM", { callType: "canceled", callDuration: "Tap to call again" }),
-      m("call", "out", "2026-12-25", "6:59 PM", { callType: "canceled", callDuration: "Tap to call again" }),
+      m("call", "out", "2026-12-26", "6:50 PM", { callType: "canceled", callDuration: "Tap to call again" }),
+      m("voice", "out", "2026-12-26", "6:50 PM", { duration: 6, seed: 26 }),
+      m("call", "out", "2026-12-26", "6:53 PM", { callType: "canceled", callDuration: "Tap to call again" }),
+      m("call", "out", "2026-12-26", "6:59 PM", { callType: "canceled", callDuration: "Tap to call again" }),
     ],
   };
 

@@ -480,7 +480,11 @@ export function ContactEditor({
         </label>
 
         <div className="sheet-actions">
-          <button type="button" className="btn-danger" onClick={() => onDelete(draft.id)}>🗑 কন্ট্যাক্ট মুছুন</button>
+          {contact.protected || contact.name === "Ummeda Sailoo" ? (
+            <span className="btn-soft" title="এই conversation মুছে ফেলা যাবে না">🔒 Protected — মুছে ফেলা যাবে না</span>
+          ) : (
+            <button type="button" className="btn-danger" onClick={() => onDelete(draft.id)}>🗑 কন্ট্যাক্ট মুছুন</button>
+          )}
           <button type="button" className="btn-primary" onClick={() => onSave(draft)}>💾 সেভ করুন</button>
         </div>
       </div>

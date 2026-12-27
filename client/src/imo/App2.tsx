@@ -18,6 +18,22 @@ function loadState(): StudioState {
       if (parsed && Array.isArray(parsed.contacts)) {
         if (parsed.theme === undefined) parsed.theme = "light";
         if (parsed.editMode === undefined) parsed.editMode = false;
+        // Ummeda Sailoo's conversation is protected: if an older save
+        // lost her (deleted/reset/imported), restore her from the seed
+        // so she can never disappear. Her existing messages always win.
+        const savedUmmeda = parsed.contacts.find((c) => c.name === "Ummeda Sailoo");
+        if (savedUmmeda) {
+          savedUmmeda.protected = true;
+          if (!savedUmmeda.avatar) savedUmmeda.avatar = "/avatars/av04.png";
+          if (!savedUmmeda.previewKind) savedUmmeda.previewKind = "photo";
+        } else {
+          const fresh = seedState();
+          const seedUmmeda = fresh.contacts.find((c) => c.name === "Ummeda Sailoo");
+          if (seedUmmeda) {
+            const idx = Math.min(4, parsed.contacts.length);
+            parsed.contacts.splice(idx, 0, seedUmmeda);
+          }
+        }
         // One-time migration (2026-12-27): the old demo contacts were
         // replaced by the screenshot contact list. Keep Ummeda Sailoo
         // (with her full message history) and any contact the user
@@ -198,6 +214,11 @@ export default function ImoStudio() {
   };
 
   const deleteContact = (id: string) => {
+    const target = state.contacts.find((c) => c.id === id);
+    if (target?.protected || target?.name === "Ummeda Sailoo") {
+      setToast("🔒 Ummeda Sailoo-এর conversation মুছে ফেলা যাবে না");
+      return;
+    }
     if (!window.confirm("এই কন্ট্যাক্ট ও তার সব মেসেজ মুছে ফেলবেন?")) return;
     setState((s) => {
       const rest = s.contacts.filter((c) => c.id !== id);
@@ -276,6 +297,22 @@ export default function ImoStudio() {
       try {
         const parsed = JSON.parse(txt) as StudioState;
         if (!parsed || !Array.isArray(parsed.contacts)) throw new Error("bad");
+        // Protected: a backup without Ummeda must not wipe her conversation.
+        const impUmmeda = parsed.contacts.find((c) => c.name === "Ummeda Sailoo");
+        const curUmmeda = state.contacts.find((c) => c.name === "Ummeda Sailoo");
+        if (impUmmeda) {
+          impUmmeda.protected = true;
+          // Merge instead of replace so messages added up to Jan 1, 2027
+          // in the current phone are never lost by an older backup.
+          if (curUmmeda) {
+            const byId = new Map<string, ChatMessage>();
+            for (const mm of curUmmeda.messages) byId.set(mm.id, mm);
+            for (const mm of impUmmeda.messages) byId.set(mm.id, mm);
+            impUmmeda.messages = sortMessages([...byId.values()]);
+          }
+        } else if (curUmmeda) {
+          parsed.contacts.splice(Math.min(4, parsed.contacts.length), 0, curUmmeda);
+        }
         setState(parsed);
         setScreen("list");
         setToast("✅ ব্যাকআপ রিস্টোর হয়েছে");
@@ -288,6 +325,13 @@ export default function ImoStudio() {
   const resetAll = () => {
     if (!window.confirm("সব ডেটা মুছে আগের ডেমো অবস্থায় ফিরিয়ে নেবেন?")) return;
     const s = seedState();
+    // Protected: Ummeda's current conversation survives a reset.
+    const curUmmeda = state.contacts.find((c) => c.name === "Ummeda Sailoo");
+    if (curUmmeda) {
+      s.contacts = s.contacts.map((c) =>
+        c.name === "Ummeda Sailoo" ? { ...c, messages: curUmmeda.messages } : c
+      );
+    }
     setState(s);
     setScreen("list");
     setShowSettings(false);
