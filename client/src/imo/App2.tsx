@@ -5,7 +5,7 @@ import ChatScreen from "./ChatScreen";
 import ContactList from "./ContactList";
 import MePage from "./MePage";
 import { AddMessageSheet, ContactEditor, MessageEditor, fileToDataURL } from "./EditorPanel";
-import { MyAvatar } from "./bits";
+import { ContactAvatar, MyAvatar } from "./bits";
 import jsQR from "jsqr";
 import { Capacitor } from "@capacitor/core";
 import { App as CapApp } from "@capacitor/app";
@@ -252,6 +252,78 @@ function loadState(): StudioState {
   return seedState();
 }
 
+function CallingScreen({
+  name, avatar, verified, kind, onEnd,
+}: {
+  name: string;
+  avatar?: string;
+  verified?: boolean;
+  kind: "audio" | "video";
+  onEnd: () => void;
+}) {
+  const [secs, setSecs] = useState(0);
+  const [answered, setAnswered] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [speaker, setSpeaker] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setAnswered(true), 2600);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    if (!answered) return;
+    const iv = setInterval(() => setSecs((s) => s + 1), 1000);
+    return () => clearInterval(iv);
+  }, [answered]);
+
+  const fmt = (s: number) => {
+    const mm = Math.floor(s / 60);
+    const ss = s % 60;
+    return `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+  };
+
+  return (
+    <div className="call-overlay" role="dialog" aria-label={kind === "video" ? "Video call" : "Audio call"}>
+      <div className="call-screen">
+        <div className="call-top">
+          <span className="call-kind">{kind === "video" ? "📹 Video call" : "📞 Audio call"}</span>
+        </div>
+        <div className="call-center">
+          <div className="call-avatar-wrap">
+            <ContactAvatar src={avatar} name={name} verified={verified} />
+          </div>
+          <div className="call-name-lg">{name}</div>
+          <div className="call-status">{answered ? fmt(secs) : "Calling…"}</div>
+        </div>
+        <div className="call-controls">
+          <button
+            type="button"
+            className={`call-ctl${muted ? " on" : ""}`}
+            aria-pressed={muted}
+            aria-label={muted ? "Unmute" : "Mute"}
+            onClick={() => setMuted((v) => !v)}
+          >
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden><rect x="9" y="2.5" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0h-2a4.5 4.5 0 0 1-9 0h-2zM11 17.5h2V21h-2z" /></svg>
+          </button>
+          <button type="button" className="call-end" aria-label="End call" onClick={onEnd}>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden><path d="M12 9c-1.6 0-3.2.3-4.6.8v3.1c0 .4-.2.7-.6.9-.3.2-.7.1-1-.1l-2.1-1.6c-.3-.3-.5-.6-.5-1v-3.5c0-.5.3-1 .8-1.3C7.3 4.5 9.6 4 12 4s4.7.5 8 2.3c.5.3.8.8.8 1.3v3.5c0 .4-.2.7-.5 1l-2.1 1.6c-.3.2-.7.3-1 .1-.4-.2-.6-.5-.6-.9v-3.1C15.2 9.3 13.6 9 12 9z" transform="rotate(135 12 12)" /></svg>
+          </button>
+          <button
+            type="button"
+            className={`call-ctl${speaker ? " on" : ""}`}
+            aria-pressed={speaker}
+            aria-label={speaker ? "Earpiece" : "Speaker"}
+            onClick={() => setSpeaker((v) => !v)}
+          >
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden><path d="M3 9v6h4l5 4V5L7 9H3z" /><path d="M16 8.8a4.5 4.5 0 0 1 0 6.4M18.5 6a8 8 0 0 1 0 12" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function QRScanner({ onClose, onToast }: { onClose: () => void; onToast: (m: string) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -325,6 +397,7 @@ export default function ImoStudio() {
   const [editingContact, setEditingContact] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showQR, setShowQR] = useState(false);
+  const [activeCall, setActiveCall] = useState<{ contactId: string; kind: "audio" | "video" } | null>(null);
   const [scrollSignal, setScrollSignal] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -604,6 +677,27 @@ export default function ImoStudio() {
     setToast("🎨 স্টিকার পাঠানো হয়েছে");
   };
 
+  const startCall = (contactId: string, kind: "audio" | "video") => {
+    setActiveCall({ contactId, kind });
+  };
+
+  const endCall = () => {
+    const call = activeCall;
+    setActiveCall(null);
+    if (!call) return;
+    const m: ChatMessage = {
+      id: uid(), kind: "call", dir: "out",
+      date: todayISO(),
+      time: new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toUpperCase(),
+      callType: call.kind === "video" ? "video" : "audio",
+      callDuration: "Tap to call again",
+      read: true,
+    };
+    patchContact(call.contactId, (c) => ({ ...c, messages: [...c.messages, m] }));
+    setScrollSignal((n) => n + 1);
+    setToast("📞 কল শেষ হয়েছে");
+  };
+
   const editingMsg = active?.messages.find((x) => x.id === editingMsgId) || null;
 
   return (
@@ -621,6 +715,7 @@ export default function ImoStudio() {
           canInstall={!!deferredPrompt}
           onToast={(msg) => setToast(msg)}
           onScanQR={() => setShowQR(true)}
+          onStartCall={(id, kind) => startCall(id, kind)}
         />
       ) : (
         <div className="chat-wrap">
@@ -636,6 +731,7 @@ export default function ImoStudio() {
             onSendText={sendText}
             onSendSticker={sendSticker}
             scrollSignal={scrollSignal}
+            onStartCall={(kind) => startCall(active.id, kind)}
             onAddMessage={() => setShowAdd(true)}
           />
         </div>
@@ -685,6 +781,19 @@ export default function ImoStudio() {
 
       {toast && <div className="toast">{toast}</div>}
       {showQR && <QRScanner onClose={() => setShowQR(false)} onToast={(m) => setToast(m)} />}
+      {activeCall && (() => {
+        const cc = state.contacts.find((x) => x.id === activeCall.contactId);
+        if (!cc) return null;
+        return (
+          <CallingScreen
+            name={cc.name}
+            avatar={cc.avatar}
+            verified={cc.verified}
+            kind={activeCall.kind}
+            onEnd={endCall}
+          />
+        );
+      })()}
     </div>
   );
 }

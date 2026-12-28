@@ -38,7 +38,7 @@ function PhoneGlyph({ size = 26, color = "#00a2ff" }: { size?: number; color?: s
 
 export default function ContactList({
   contacts, myName, myAvatar,
-  onOpen, onAdd, onOpenSettings, editMode, onInstall, canInstall, onToast, onScanQR,
+  onOpen, onAdd, onOpenSettings, editMode, onInstall, canInstall, onToast, onScanQR, onStartCall,
 }: {
   contacts: Contact[];
   myName: string;
@@ -51,6 +51,7 @@ export default function ContactList({
   canInstall?: boolean;
   onToast?: (msg: string) => void;
   onScanQR?: () => void;
+  onStartCall?: (id: string, kind: "audio" | "video") => void;
 }) {
   const [q, setQ] = useState("");
   const [showSearch, setShowSearch] = useState(false);
@@ -242,7 +243,7 @@ export default function ContactList({
               className="phone-shortcut"
               aria-label={`${c.name}-কে কল করুন`}
               title="কল করুন"
-              onClick={(e) => { e.stopPropagation(); onOpen(c.id); }}
+              onClick={(e) => { e.stopPropagation(); onStartCall ? onStartCall(c.id, "audio") : onOpen(c.id); }}
             >
               <PhoneGlyph />
             </button>
@@ -401,7 +402,7 @@ export default function ContactList({
                   className="phone-shortcut"
                   aria-label={`${c.name}-কে কল করুন`}
                   title="কল করুন"
-                  onClick={(e) => { e.stopPropagation(); onOpen(c.id); }}
+                  onClick={(e) => { e.stopPropagation(); onStartCall ? onStartCall(c.id, "audio") : onOpen(c.id); }}
                 >
                   <PhoneGlyph />
                 </button>
