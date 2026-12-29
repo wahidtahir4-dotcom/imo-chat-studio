@@ -217,6 +217,20 @@ function loadState(): StudioState {
           }
         }
         if ((parsed.version || 0) < 7) parsed.version = 7;
+        // Seed v8: three plain DEMO sample chats (short English messages,
+        // calls, missed calls, video calls, emoji, stickers — Dec 2–17).
+        // Append any missing DEMO contact from the seed; never touch
+        // existing saved contacts or messages.
+        if ((parsed.version || 0) < 8) {
+          const fresh = seedState();
+          for (const seedC of fresh.contacts) {
+            if (!seedC.name.startsWith("DEMO")) continue;
+            if (!parsed.contacts.some((c) => c.name === seedC.name)) {
+              parsed.contacts.push(seedC);
+            }
+          }
+          parsed.version = 8;
+        }
         // One-time migration (2026-12-27): the old demo contacts were
         // replaced by the screenshot contact list. Keep Ummeda Sailoo
         // (with her full message history) and any contact the user
