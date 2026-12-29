@@ -120,6 +120,11 @@ for now; accounts/cloud are a later business phase.
   2026-12-29): Roboto Medium rendering — message text, list previews,
   subtitles and times at weight 500; names/headings at 600–700. Never
   leave body text at the thin web default (400).
+- Bubble timestamps are date + time together WITHOUT the year
+  ("Dec 23 · 6:36 PM", owner's rule 2026-12-29) everywhere fmtDateTime
+  is used (text meta, call time, photo pill, emoji/sticker pills).
+  Bubble sizing follows real Imo: ~16px/500 body text, ~9px×12px
+  padding, ~18px radius, time on the same baseline as the last line.
 - Quick reply is a slim Imo-style bar (💎, Ok, ?, 😊, Hello, …)
   above the input; items send as text/emoji outgoing messages.
 - Toasts appear below the header at the top so they never cover
