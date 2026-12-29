@@ -346,11 +346,10 @@ function loadState(): StudioState {
 }
 
 function CallingScreen({
-  name, avatar, verified, kind, onEnd,
+  name, avatar, kind, onEnd,
 }: {
   name: string;
   avatar?: string;
-  verified?: boolean;
   kind: "audio" | "video";
   onEnd: () => void;
 }) {
@@ -384,7 +383,7 @@ function CallingScreen({
         </div>
         <div className="call-center">
           <div className="call-avatar-wrap">
-            <ContactAvatar src={avatar} name={name} verified={verified} />
+            <ContactAvatar src={avatar} name={name} />
           </div>
           <div className="call-name-lg">{name}</div>
           <div className="call-status">{answered ? fmt(secs) : "Calling…"}</div>
@@ -881,7 +880,6 @@ export default function ImoStudio() {
           <CallingScreen
             name={cc.name}
             avatar={cc.avatar}
-            verified={cc.verified}
             kind={activeCall.kind}
             onEnd={endCall}
           />

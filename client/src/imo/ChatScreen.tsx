@@ -127,7 +127,7 @@ function Bubble({
   const avatarEl = out ? (
     <MyAvatar src={myAvatar} name={myName} />
   ) : (
-    <ContactAvatar src={contact.avatar} name={contact.name} verified={contact.verified} />
+    <ContactAvatar src={contact.avatar} name={contact.name} />
   );
 
   if (m.kind === "emoji" || m.kind === "sticker") {

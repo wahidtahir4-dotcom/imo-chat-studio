@@ -44,7 +44,7 @@ for now; accounts/cloud are a later business phase.
     Imo's layout — header with ✕,
     "Me" title and a sun/moon dark-mode toggle at the top right;
     profile row (avatar with camera badge, my name, imo ID, phone
-    with verified tick) with an edit mode for name / imo ID / phone
+    ) with an edit mode for name / imo ID / phone
     (chevron opens inline fields, auto-saved to localStorage); menu
     groups Switch Account / Security &
     Privacy / Settings / My Diamonds / Premium / My Files / iBubble /
@@ -131,6 +131,13 @@ for now; accounts/cloud are a later business phase.
   the message input box.
 - Messages are sorted chronologically by date then time; saving a
   message with a chosen date/time places it at that exact position.
+
+## No verified ticks (2026-12-29)
+- The verified "✓" badge is removed everywhere (owner request):
+  contact avatars in the list/People/Calls screens, the chat header
+  avatar, the Me-page phone row, and the "✓ Verified টিক দেখান"
+  editor option. The stored `verified` field stays in saved data
+  but is never rendered or editable.
 
 ## Me page (2026-12-26 refinement)
 - Default profile name is "Busaba Lamai" (editable inline, saved).

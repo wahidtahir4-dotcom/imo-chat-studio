@@ -474,11 +474,6 @@ export function ContactEditor({
           <input type="text" value={draft.lastSeen || ""} onChange={(e) => set({ lastSeen: e.target.value })} placeholder="Last seen 2:48 AM" />
         </Field>
 
-        <label className="check-row">
-          <input type="checkbox" checked={!!draft.verified} onChange={(e) => set({ verified: e.target.checked })} />
-          <span>✓ Verified টিক দেখান</span>
-        </label>
-
         <div className="sheet-actions">
           {contact.protected || ["Ummeda Sailoo", "Ummeda", "Samim", "Wahid", "Ismail"].includes(contact.name) ? (
             <span className="btn-soft" title="এই conversation মুছে ফেলা যাবে না">🔒 Protected — মুছে ফেলা যাবে না</span>

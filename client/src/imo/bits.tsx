@@ -69,14 +69,13 @@ export function CallIcon({ type, size = 30 }: { type: CallType; size?: number })
   );
 }
 
-export function PersonAvatar({ verified }: { verified?: boolean }) {
+export function PersonAvatar() {
   return (
     <div className="avatar">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
         <circle cx="12" cy="8" r="4" />
         <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v.5H4z" />
       </svg>
-      {verified && <span className="badge">✓</span>}
     </div>
   );
 }
@@ -97,14 +96,13 @@ export function MyAvatar({ src, name }: { src?: string; name: string }) {
   );
 }
 
-export function ContactAvatar({ src, name, verified }: { src?: string; name: string; verified?: boolean }) {
+export function ContactAvatar({ src, name }: { src?: string; name: string }) {
   if (src) {
     return (
       <div className="avatar">
         <img src={src} alt={name} />
-        {verified && <span className="badge">✓</span>}
       </div>
     );
   }
-  return <PersonAvatar verified={verified} />;
+  return <PersonAvatar />;
 }

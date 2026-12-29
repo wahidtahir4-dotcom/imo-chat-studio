@@ -167,7 +167,7 @@ export default function ContactList({
           return (
             <button key={c.id} type="button" className="story-item" onClick={() => onOpen(c.id)} title={c.name}>
               <span className="story-av">
-                <ContactAvatar src={c.avatar} name={c.name} verified={false} />
+                <ContactAvatar src={c.avatar} name={c.name} />
                 {n > 0 && <span className="story-badge">{n}</span>}
               </span>
               <span className="story-name">{c.name}</span>
@@ -203,7 +203,7 @@ export default function ContactList({
             onClick={() => onOpen(c.id)}
             onKeyDown={(e) => { if (e.key === "Enter") onOpen(c.id); }}
           >
-            <ContactAvatar src={c.avatar} name={c.name} verified={c.verified} />
+            <ContactAvatar src={c.avatar} name={c.name} />
             <div className="c-info">
               <div className="c-top">
                 <strong>{c.name}</strong>
@@ -305,7 +305,7 @@ export default function ContactList({
                   onClick={() => onOpen(r.contactId)}
                   onKeyDown={(e) => { if (e.key === "Enter") onOpen(r.contactId); }}
                 >
-                  <ContactAvatar src={r.avatar} name={r.name} verified={false} />
+                  <ContactAvatar src={r.avatar} name={r.name} />
                   <div className="c-info">
                     <div className={`call-name${missed ? " missed" : ""}`}>
                       {r.name}{r.count > 1 ? `(${r.count})` : ""}
@@ -390,7 +390,7 @@ export default function ContactList({
                 onClick={() => onOpen(c.id)}
                 onKeyDown={(e) => { if (e.key === "Enter") onOpen(c.id); }}
               >
-                <ContactAvatar src={c.avatar} name={c.name} verified={c.verified} />
+                <ContactAvatar src={c.avatar} name={c.name} />
                 <div className="c-info">
                   <div className="c-top">
                     <strong>{c.name}</strong>
