@@ -474,6 +474,11 @@ export function ContactEditor({
           <input type="text" value={draft.lastSeen || ""} onChange={(e) => set({ lastSeen: e.target.value })} placeholder="Last seen 2:48 AM" />
         </Field>
 
+        <label className="check-row">
+          <input type="checkbox" checked={!!draft.pinned} onChange={(e) => set({ pinned: e.target.checked })} />
+          <span>📌 Pinned — চ্যাট লিস্টের উপরে রাখুন</span>
+        </label>
+
         <div className="sheet-actions">
           {contact.protected || ["Ummeda Sailoo", "Ummeda", "Samim", "Wahid", "Ismail"].includes(contact.name) ? (
             <span className="btn-soft" title="এই conversation মুছে ফেলা যাবে না">🔒 Protected — মুছে ফেলা যাবে না</span>

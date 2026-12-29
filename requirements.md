@@ -164,3 +164,9 @@ for now; accounts/cloud are a later business phase.
   generic DEMO-marked photo each (Dec 2–17). No money/win/commission
   or payment-proof content; the Ismail VIP/payment image is never
   copied into DEMO chats.
+- Pinning (2026-12-29): every chat row has a pin button (bookmark
+  icon) next to the call shortcut; toggling it sets `pinned`, and
+  pinned chats float to the top of the Chats and People lists
+  (stable order, saved array order unchanged). The same toggle
+  exists in the contact editor ("📌 Pinned — চ্যাট লিস্টের উপরে
+  রাখুন"). Pinned rows keep the small pin indicator by the name.

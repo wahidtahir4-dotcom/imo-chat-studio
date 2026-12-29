@@ -31,14 +31,22 @@ function unreadCount(c: Contact): number {
 function PhoneGlyph({ size = 26, color = "#00a2ff" }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden>
-      <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" />
+      <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3-.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" />
+    </svg>
+  );
+}
+
+function PinGlyph({ pinned }: { pinned?: boolean }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill={pinned ? "#00a2ff" : "none"} stroke={pinned ? "#00a2ff" : "#9aa3ad"} strokeWidth="1.8" aria-hidden>
+      <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" strokeLinejoin="round" />
     </svg>
   );
 }
 
 export default function ContactList({
   contacts, myName, myAvatar,
-  onOpen, onAdd, onOpenSettings, editMode, onInstall, canInstall, onToast, onScanQR, onStartCall,
+  onOpen, onAdd, onOpenSettings, editMode, onInstall, canInstall, onToast, onScanQR, onStartCall, onTogglePin,
 }: {
   contacts: Contact[];
   myName: string;
@@ -52,6 +60,7 @@ export default function ContactList({
   onToast?: (msg: string) => void;
   onScanQR?: () => void;
   onStartCall?: (id: string, kind: "audio" | "video") => void;
+  onTogglePin?: (id: string) => void;
 }) {
   const [q, setQ] = useState("");
   const [showSearch, setShowSearch] = useState(false);
@@ -60,9 +69,17 @@ export default function ContactList({
   const [plusOpen, setPlusOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
+  // Pinned chats float to the top (stable within each group); the
+  // order of the saved contacts array is never changed.
+  const sortedContacts = useMemo(() => {
+    const pinned = contacts.filter((c) => c.pinned);
+    const rest = contacts.filter((c) => !c.pinned);
+    return [...pinned, ...rest];
+  }, [contacts]);
+
   const filtered = useMemo(
-    () => contacts.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase())),
-    [contacts, q]
+    () => sortedContacts.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase())),
+    [sortedContacts, q]
   );
 
   const calls = useMemo(() => collectCalls(contacts), [contacts]);
@@ -194,7 +211,20 @@ export default function ContactList({
       {/* contact list */}
       {tab === "chats" && (
       <div className="contact-list imo-list">
-        {filtered.map((c) => (
+        {filtered.map((c) => {
+          const pinButton = onTogglePin ? (
+            <button
+              type="button"
+              className={`pin-toggle${c.pinned ? " on" : ""}`}
+              aria-label={c.pinned ? `${c.name} পিন সরান` : `${c.name} পিন করুন`}
+              aria-pressed={!!c.pinned}
+              title={c.pinned ? "Pinned — সরাতে চাপুন" : "Pin — উপরে রাখতে চাপুন"}
+              onClick={(e) => { e.stopPropagation(); onTogglePin(c.id); }}
+            >
+              <PinGlyph pinned={c.pinned} />
+            </button>
+          ) : null;
+          return (
           <div
             key={c.id}
             className="c-row2"
@@ -238,6 +268,7 @@ export default function ContactList({
                 {!!c.unread && c.unread > 0 && <span className="unread-badge">{c.unread}</span>}
               </div>
             </div>
+            {pinButton}
             <button
               type="button"
               className="phone-shortcut"
@@ -248,7 +279,8 @@ export default function ContactList({
               <PhoneGlyph />
             </button>
           </div>
-        ))}
+          );
+        })}
         {filtered.length === 0 && (
           <div className="empty-chat">
             কোনো কন্ট্যাক্ট মিলছে না।
@@ -381,7 +413,20 @@ export default function ContactList({
           </div>
           <div className="people-sort-head">Sort by status</div>
           <div className="contact-list imo-list">
-            {filtered.map((c) => (
+            {filtered.map((c) => {
+              const pinButton = onTogglePin ? (
+                <button
+                  type="button"
+                  className={`pin-toggle${c.pinned ? " on" : ""}`}
+                  aria-label={c.pinned ? `${c.name} পিন সরান` : `${c.name} পিন করুন`}
+                  aria-pressed={!!c.pinned}
+                  title={c.pinned ? "Pinned — সরাতে চাপুন" : "Pin — উপরে রাখতে চাপুন"}
+                  onClick={(e) => { e.stopPropagation(); onTogglePin(c.id); }}
+                >
+                  <PinGlyph pinned={c.pinned} />
+                </button>
+              ) : null;
+              return (
               <div
                 key={c.id}
                 className="c-row2"
@@ -394,9 +439,17 @@ export default function ContactList({
                 <div className="c-info">
                   <div className="c-top">
                     <strong>{c.name}</strong>
+                    {c.pinned && (
+                      <span className="pin-corner" title="Pinned" aria-label="Pinned">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#8a8f98" aria-hidden>
+                          <path d="M16 3a1 1 0 0 1 1.7-.7l4 4A1 1 0 0 1 21 8l-6.1 6.1 1 4.4a1 1 0 0 1-1.5 1L9 14.1 3.6 19.5a1 1 0 0 1-1.4-1.4L7.6 12.6 2.2 7.2A1 1 0 0 1 3.6 5.8l4.4 1L14.1 1z" transform="rotate(45 12 12) scale(0.9) translate(1.3 1.3)" />
+                        </svg>
+                      </span>
+                    )}
                   </div>
                   <div className="c-prev">{c.lastSeen || c.statusText}</div>
                 </div>
+                {pinButton}
                 <button
                   type="button"
                   className="phone-shortcut"
@@ -407,7 +460,8 @@ export default function ContactList({
                   <PhoneGlyph />
                 </button>
               </div>
-            ))}
+              );
+            })}
             {filtered.length === 0 && (
               <div className="empty-chat">
                 কোনো কন্ট্যাক্ট মিলছে না।

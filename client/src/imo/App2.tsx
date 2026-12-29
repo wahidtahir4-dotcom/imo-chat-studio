@@ -591,6 +591,14 @@ export default function ImoStudio() {
   const patchContact = (id: string, fn: (c: Contact) => Contact) =>
     setState((s) => ({ ...s, contacts: s.contacts.map((c) => (c.id === id ? fn(c) : c)) }));
 
+  const togglePin = (id: string) => {
+    const target = state.contacts.find((c) => c.id === id);
+    if (!target) return;
+    const next = !target.pinned;
+    patchContact(id, (c) => ({ ...c, pinned: next }));
+    setToast(next ? `📌 ${target.name} পিন করা হয়েছে — লিস্টের উপরে থাকবে` : `📌 ${target.name}-এর পিন সরানো হয়েছে`);
+  };
+
   const openChat = (id: string) => {
     setState((s) => ({ ...s, activeId: id }));
     setScreen("chat");
@@ -822,6 +830,7 @@ export default function ImoStudio() {
           onToast={(msg) => setToast(msg)}
           onScanQR={() => setShowQR(true)}
           onStartCall={(id, kind) => startCall(id, kind)}
+          onTogglePin={togglePin}
         />
       ) : (
         <div className="chat-wrap">
