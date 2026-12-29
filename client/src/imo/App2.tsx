@@ -270,6 +270,46 @@ function loadState(): StudioState {
           }
           parsed.version = 9;
         }
+        // Seed v10: longer daily rhythm in the three DEMO chats (Dec 2–17
+        // with a short message most days, plus voice notes and one generic
+        // DEMO-marked photo per chat at different times). For saves below
+        // v10, replace each DEMO chat's messages with the v10 seed by slot
+        // (kind|dir|date|time), keeping saved ids; user-added messages with
+        // no seed slot are preserved. Non-DEMO chats untouched.
+        if ((parsed.version || 0) < 10) {
+          const fresh = seedState();
+          for (const savedC of parsed.contacts) {
+            if (!savedC.name.startsWith("DEMO")) continue;
+            const seedC = fresh.contacts.find((c) => c.name === savedC.name);
+            if (!seedC) continue;
+            const slotKey = (mm: ChatMessage) => `${mm.kind}|${mm.dir}|${mm.date}|${mm.time}`;
+            const seedQueues = new Map<string, ChatMessage[]>();
+            for (const sm of seedC.messages) {
+              const q = seedQueues.get(slotKey(sm)) || [];
+              q.push(sm);
+              seedQueues.set(slotKey(sm), q);
+            }
+            const savedIdBySeedId = new Map<string, string>();
+            const usedSavedIds = new Set<string>();
+            for (const sm of savedC.messages) {
+              const q = seedQueues.get(slotKey(sm));
+              const nextSeed = q?.find((s) => !savedIdBySeedId.has(s.id));
+              if (nextSeed) {
+                savedIdBySeedId.set(nextSeed.id, sm.id);
+                usedSavedIds.add(sm.id);
+              }
+            }
+            const merged: ChatMessage[] = seedC.messages.map((sm) => {
+              const savedId = savedIdBySeedId.get(sm.id);
+              return savedId ? { ...sm, id: savedId } : sm;
+            });
+            for (const sm of savedC.messages) {
+              if (!usedSavedIds.has(sm.id)) merged.push(sm);
+            }
+            savedC.messages = sortMessages(merged);
+          }
+          parsed.version = 10;
+        }
         // One-time migration (2026-12-27): the old demo contacts were
         // replaced by the screenshot contact list. Keep Ummeda Sailoo
         // (with her full message history) and any contact the user
