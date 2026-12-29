@@ -670,3 +670,37 @@ body.pwa-standalone .list-screen{ border:none; border-radius:0; box-shadow:none;
 .call-ctl{ width:58px; height:58px; border-radius:50%; border:none; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; cursor:pointer; }
 .call-ctl.on{ background:#00a2ff; }
 .call-end{ width:68px; height:68px; border-radius:50%; border:none; background:#e02323; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 8px 22px rgba(224,35,35,.45); }
+
+/* ---- Imo beta font alignment (2026-12-29) ----
+   Real imo (native) renders text in Roboto Medium; the web default was
+   Regular (400), which looked thin on Android. Match imo weights:
+   message/list body text 500, names/headings 600-700, times 500. */
+.studio-root{ font-family: Roboto, "Noto Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+.studio-root button, .studio-root input, .studio-root textarea, .studio-root select{ font-family: inherit; }
+.text-bubble{ font-weight: 500; }
+.header .name h1{ font-weight: 700; }
+.header .name p{ font-weight: 500; }
+.meta .time{ font-weight: 500; font-size: 11px; }
+.call-time{ font-weight: 500; font-size: 11px; }
+.bubble .sub{ font-weight: 500; }
+.voice-r .dur{ font-weight: 500; }
+.date-pill{ font-weight: 600; }
+.time-pill{ font-weight: 600; }
+.photo-cap{ font-weight: 500; }
+.c-top strong{ font-weight: 700; }
+.c-prev{ font-weight: 500; }
+.c-time{ font-weight: 500; }
+.call-name{ font-weight: 500; }
+.call-sub{ font-weight: 500; }
+.story-name{ font-weight: 500; }
+.input-box input{ font-weight: 500; }
+.search-box input{ font-weight: 500; }
+.more-menu button{ font-weight: 500; }
+.me-row{ font-weight: 500; }
+.me-sub{ font-weight: 500; }
+.list-head h1{ font-weight: 700; }
+.list-head p{ font-weight: 500; }
+.my-info strong{ font-weight: 700; }
+.my-info span{ font-weight: 500; }
+.sheet-head h3{ font-weight: 600; }
+.empty-chat{ font-weight: 500; }

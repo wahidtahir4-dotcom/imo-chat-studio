@@ -1,5 +1,5 @@
 // Imo Chat Studio service worker — offline cache
-const CACHE = 'imo-studio-v18';
+const CACHE = 'imo-studio-v19';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icons/imobeta-192.png', '/icons/imobeta-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

@@ -116,6 +116,10 @@ for now; accounts/cloud are a later business phase.
   missed phone icon inside the pale circle is slightly smaller and
   centered. Incoming bubbles show a light-gray outline ♡ reaction
   icon outside the bubble, vertically centered on the right.
+- Typography must match real Imo beta (owner's side-by-side screenshot,
+  2026-12-29): Roboto Medium rendering — message text, list previews,
+  subtitles and times at weight 500; names/headings at 600–700. Never
+  leave body text at the thin web default (400).
 - Quick reply is a slim Imo-style bar (💎, Ok, ?, 😊, Hello, …)
   above the input; items send as text/emoji outgoing messages.
 - Toasts appear below the header at the top so they never cover
