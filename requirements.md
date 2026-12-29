@@ -156,3 +156,11 @@ for now; accounts/cloud are a later business phase.
 - User self-signup/login accounts, cloud persistence, plans/admin.
   Requires enabling server/database (one-way) — needs explicit
   owner approval before starting.
+
+## DEMO sample chats (seed v11, 2026-12-29)
+- Five clearly DEMO-labelled chats: DEMO · Arif, DEMO · Rahul,
+  DEMO · Suman, DEMO · Smile, DEMO · Rina. Short English messages,
+  calls/missed/video calls, voice notes, emoji, stickers and one
+  generic DEMO-marked photo each (Dec 2–17). No money/win/commission
+  or payment-proof content; the Ismail VIP/payment image is never
+  copied into DEMO chats.

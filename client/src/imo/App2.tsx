@@ -310,6 +310,20 @@ function loadState(): StudioState {
           }
           parsed.version = 10;
         }
+        // Seed v11: two more DEMO sample chats (DEMO · Smile and
+        // DEMO · Rina) in the same short daily rhythm. For saves below
+        // v11, append any missing DEMO contact from the seed; never
+        // touch existing saved contacts or messages.
+        if ((parsed.version || 0) < 11) {
+          const fresh = seedState();
+          for (const seedC of fresh.contacts) {
+            if (!seedC.name.startsWith("DEMO")) continue;
+            if (!parsed.contacts.some((c) => c.name === seedC.name)) {
+              parsed.contacts.push(seedC);
+            }
+          }
+          parsed.version = 11;
+        }
         // One-time migration (2026-12-27): the old demo contacts were
         // replaced by the screenshot contact list. Keep Ummeda Sailoo
         // (with her full message history) and any contact the user
