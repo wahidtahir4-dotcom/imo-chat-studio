@@ -382,7 +382,7 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 .dark-mode .photo-bubble{ background:none; box-shadow:none; }
 .dark-mode .photo-bubble .photo-cap{ color:#f2f2f2; }
 .photo-media{ position:relative; display:inline-block; }
-.photo-img{ width:auto; max-width:min(270px,66vw); height:auto; max-height:70vh; object-fit:contain; border-radius:14px; display:block; }
+.photo-img{ width:min(260px,62vw); max-height:320px; object-fit:cover; border-radius:14px; display:block; }
 .photo-empty{ width:min(260px,62vw); height:150px; border-radius:14px; background:#e5e7eb; color:#888; display:flex; align-items:center; justify-content:center; font-size:15px; }
 .photo-play{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:52px; height:52px; border-radius:50%; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; }
 .photo-play .tri{ width:0; height:0; border-left:16px solid #fff; border-top:10px solid transparent; border-bottom:10px solid transparent; margin-left:4px; }
@@ -626,12 +626,9 @@ body{ overscroll-behavior:none; background:#d7e6f5; }
 
 /* Installed app (standalone): no fake status/navigation bars are rendered;
    only the phone's real system bars show. Keep safe-area padding so the
-   app header does not sit under the real status bar.
-   The Capacitor APK draws the WebView edge-to-edge, but some Android
-   versions report a 0px safe-area inset — so keep a minimum top padding
-   (28px ≈ status-bar height) and let env() grow it on taller cutouts. */
-body.pwa-standalone .header{ padding-top:max(28px, calc(6px + env(safe-area-inset-top,0px))); }
-body.pwa-standalone .imo-tabs{ padding-top:max(28px, calc(10px + env(safe-area-inset-top,0px))); }
+   app header does not sit under the real status bar. */
+body.pwa-standalone .header{ padding-top:calc(6px + env(safe-area-inset-top,0px)); }
+body.pwa-standalone .imo-tabs{ padding-top:calc(10px + env(safe-area-inset-top,0px)); }
 body.pwa-standalone .phone-screen,
 body.pwa-standalone .list-screen{ border:none; border-radius:0; box-shadow:none; }
 @media (min-width:520px){
@@ -639,8 +636,8 @@ body.pwa-standalone .list-screen{ border:none; border-radius:0; box-shadow:none;
   body.pwa-standalone .list-screen{ height:100vh; height:100dvh; }
 }
 @media (display-mode: standalone){
-  .header{ padding-top:max(28px, calc(6px + env(safe-area-inset-top,0px))); }
-  .imo-tabs{ padding-top:max(28px, calc(10px + env(safe-area-inset-top,0px))); }
+  .header{ padding-top:calc(6px + env(safe-area-inset-top,0px)); }
+  .imo-tabs{ padding-top:calc(10px + env(safe-area-inset-top,0px)); }
   .phone-screen, .list-screen{ border:none; border-radius:0; box-shadow:none; }
 }
 .me-diamond-badges{ display:inline-flex; gap:2px; align-items:center; flex:0 0 auto; }
@@ -654,77 +651,3 @@ body.pwa-standalone .list-screen{ border:none; border-radius:0; box-shadow:none;
 .send-btn{ background:linear-gradient(145deg,#1eb0ff,#0090e8); }
 .send-btn svg{ margin-left:2px; }
 .row.in .heart{ align-self:center; }
-
-/* ---- Calling screen (Imo-style) ---- */
-.call-overlay{ position:fixed; inset:0; z-index:140; background:linear-gradient(180deg,#0b1220 0%,#12233d 55%,#0b3b5e 100%); display:flex; align-items:center; justify-content:center; }
-.call-screen{ width:min(430px,100vw); height:100dvh; max-height:100dvh; display:flex; flex-direction:column; align-items:center; padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(26px + env(safe-area-inset-bottom,0px)); color:#fff; }
-@media (min-width:520px){ .call-screen{ height:min(880px,96dvh); border-radius:42px; } }
-.call-top{ align-self:flex-start; }
-.call-kind{ font-size:14px; font-weight:600; color:#bcd7f5; background:rgba(255,255,255,.12); padding:5px 12px; border-radius:999px; }
-.call-center{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; }
-.call-avatar-wrap .avatar{ width:118px; height:118px; flex-basis:118px; font-size:44px; margin-bottom:10px; }
-.call-avatar-wrap .avatar img{ border-radius:50%; }
-.call-name-lg{ font-size:26px; font-weight:700; color:#fff; }
-.call-status{ font-size:16px; color:#cfe3f7; min-height:22px; }
-.call-controls{ display:flex; align-items:center; gap:26px; }
-.call-ctl{ width:58px; height:58px; border-radius:50%; border:none; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; cursor:pointer; }
-.call-ctl.on{ background:#00a2ff; }
-.call-end{ width:68px; height:68px; border-radius:50%; border:none; background:#e02323; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 8px 22px rgba(224,35,35,.45); }
-
-/* ---- Imo beta font alignment (2026-12-29) ----
-   Real imo (native) renders text in Roboto Medium; the web default was
-   Regular (400), which looked thin on Android. Match imo weights:
-   message/list body text 500, names/headings 600-700, times 500. */
-.studio-root{ font-family: Roboto, "Noto Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
-.studio-root button, .studio-root input, .studio-root textarea, .studio-root select{ font-family: inherit; }
-.text-bubble{ font-weight: 500; }
-.header .name h1{ font-weight: 700; }
-.header .name p{ font-weight: 500; }
-.meta .time{ font-weight: 500; font-size: 11px; }
-.call-time{ font-weight: 500; font-size: 11px; }
-.bubble .sub{ font-weight: 500; }
-.voice-r .dur{ font-weight: 500; }
-.date-pill{ font-weight: 600; }
-.time-pill{ font-weight: 600; }
-.photo-cap{ font-weight: 500; }
-.c-top strong{ font-weight: 700; }
-.c-prev{ font-weight: 500; }
-.c-time{ font-weight: 500; }
-.call-name{ font-weight: 500; }
-.call-sub{ font-weight: 500; }
-.story-name{ font-weight: 500; }
-.input-box input{ font-weight: 500; }
-.search-box input{ font-weight: 500; }
-.more-menu button{ font-weight: 500; }
-.me-row{ font-weight: 500; }
-.me-sub{ font-weight: 500; }
-.list-head h1{ font-weight: 700; }
-.list-head p{ font-weight: 500; }
-.my-info strong{ font-weight: 700; }
-.my-info span{ font-weight: 500; }
-.sheet-head h3{ font-weight: 600; }
-.empty-chat{ font-weight: 500; }
-
-/* ---- Bubble audit vs real imo beta (2026-12-29) ----
-   Measured from owner's side-by-side screenshot (720x1600, card ~304px
-   wide ≈ 360 CSS px, scale 1.18): imo body text ≈17px/500, bubble
-   padding ≈10px vertical / 13px horizontal, radius ≈18px, time ≈12px
-   on the SAME baseline as the last text line (not a second row).
-   Studio previously used larger text (clamp up to 17px at 4.2vw),
-   bigger padding and a second-row timestamp — now matched to imo. */
-.bubble{ padding: 9px 12px; border-radius: 18px; }
-.text-bubble{ font-size: 16px; line-height: 1.28; font-weight: 500; align-items: baseline; }
-.text-bubble .meta{ align-self: flex-end; padding-bottom: 1px; }
-.bubble .title{ font-size: 16px; line-height: 1.28; }
-.bubble .sub{ font-size: 13.5px; font-weight: 500; }
-.meta .time{ font-size: 11.5px; font-weight: 500; }
-.call-time{ font-size: 11.5px; font-weight: 500; }
-.voice-r .dur{ font-size: 12.5px; font-weight: 500; }
-.photo-cap{ font-size: 15px; font-weight: 500; }
-.date-pill{ font-size: 12.5px; font-weight: 600; }
-
-/* ---- Pin toggle button in chat list rows ---- */
-.pin-toggle{ border:none; background:none; cursor:pointer; padding:6px 4px; flex:0 0 auto; line-height:0; border-radius:999px; }
-.pin-toggle:active{ transform:scale(.92); }
-.pin-toggle.on{ background:#e8f5ff; }
-.dark-mode .pin-toggle.on{ background:#123a54; }

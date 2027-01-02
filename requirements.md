@@ -44,7 +44,7 @@ for now; accounts/cloud are a later business phase.
     Imo's layout — header with ✕,
     "Me" title and a sun/moon dark-mode toggle at the top right;
     profile row (avatar with camera badge, my name, imo ID, phone
-    ) with an edit mode for name / imo ID / phone
+    with verified tick) with an edit mode for name / imo ID / phone
     (chevron opens inline fields, auto-saved to localStorage); menu
     groups Switch Account / Security &
     Privacy / Settings / My Diamonds / Premium / My Files / iBubble /
@@ -116,28 +116,12 @@ for now; accounts/cloud are a later business phase.
   missed phone icon inside the pale circle is slightly smaller and
   centered. Incoming bubbles show a light-gray outline ♡ reaction
   icon outside the bubble, vertically centered on the right.
-- Typography must match real Imo beta (owner's side-by-side screenshot,
-  2026-12-29): Roboto Medium rendering — message text, list previews,
-  subtitles and times at weight 500; names/headings at 600–700. Never
-  leave body text at the thin web default (400).
-- Bubble timestamps are date + time together WITHOUT the year
-  ("Dec 23 · 6:36 PM", owner's rule 2026-12-29) everywhere fmtDateTime
-  is used (text meta, call time, photo pill, emoji/sticker pills).
-  Bubble sizing follows real Imo: ~16px/500 body text, ~9px×12px
-  padding, ~18px radius, time on the same baseline as the last line.
 - Quick reply is a slim Imo-style bar (💎, Ok, ?, 😊, Hello, …)
   above the input; items send as text/emoji outgoing messages.
 - Toasts appear below the header at the top so they never cover
   the message input box.
 - Messages are sorted chronologically by date then time; saving a
   message with a chosen date/time places it at that exact position.
-
-## No verified ticks (2026-12-29)
-- The verified "✓" badge is removed everywhere (owner request):
-  contact avatars in the list/People/Calls screens, the chat header
-  avatar, the Me-page phone row, and the "✓ Verified টিক দেখান"
-  editor option. The stored `verified` field stays in saved data
-  but is never rendered or editable.
 
 ## Me page (2026-12-26 refinement)
 - Default profile name is "Busaba Lamai" (editable inline, saved).
@@ -156,17 +140,3 @@ for now; accounts/cloud are a later business phase.
 - User self-signup/login accounts, cloud persistence, plans/admin.
   Requires enabling server/database (one-way) — needs explicit
   owner approval before starting.
-
-## DEMO sample chats (seed v11, 2026-12-29)
-- Five clearly DEMO-labelled chats: DEMO · Arif, DEMO · Rahul,
-  DEMO · Suman, DEMO · Smile, DEMO · Rina. Short English messages,
-  calls/missed/video calls, voice notes, emoji, stickers and one
-  generic DEMO-marked photo each (Dec 2–17). No money/win/commission
-  or payment-proof content; the Ismail VIP/payment image is never
-  copied into DEMO chats.
-- Pinning (2026-12-29): every chat row has a pin button (bookmark
-  icon) next to the call shortcut; toggling it sets `pinned`, and
-  pinned chats float to the top of the Chats and People lists
-  (stable order, saved array order unchanged). The same toggle
-  exists in the contact editor ("📌 Pinned — চ্যাট লিস্টের উপরে
-  রাখুন"). Pinned rows keep the small pin indicator by the name.

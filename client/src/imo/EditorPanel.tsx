@@ -475,8 +475,8 @@ export function ContactEditor({
         </Field>
 
         <label className="check-row">
-          <input type="checkbox" checked={!!draft.pinned} onChange={(e) => set({ pinned: e.target.checked })} />
-          <span>📌 Pinned — চ্যাট লিস্টের উপরে রাখুন</span>
+          <input type="checkbox" checked={!!draft.verified} onChange={(e) => set({ verified: e.target.checked })} />
+          <span>✓ Verified টিক দেখান</span>
         </label>
 
         <div className="sheet-actions">

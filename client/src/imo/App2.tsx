@@ -5,7 +5,7 @@ import ChatScreen from "./ChatScreen";
 import ContactList from "./ContactList";
 import MePage from "./MePage";
 import { AddMessageSheet, ContactEditor, MessageEditor, fileToDataURL } from "./EditorPanel";
-import { ContactAvatar, MyAvatar } from "./bits";
+import { MyAvatar } from "./bits";
 import jsQR from "jsqr";
 import { Capacitor } from "@capacitor/core";
 import { App as CapApp } from "@capacitor/app";
@@ -217,113 +217,6 @@ function loadState(): StudioState {
           }
         }
         if ((parsed.version || 0) < 7) parsed.version = 7;
-        // Seed v8: three plain DEMO sample chats (short English messages,
-        // calls, missed calls, video calls, emoji, stickers — Dec 2–17).
-        // Append any missing DEMO contact from the seed; never touch
-        // existing saved contacts or messages.
-        if ((parsed.version || 0) < 8) {
-          const fresh = seedState();
-          for (const seedC of fresh.contacts) {
-            if (!seedC.name.startsWith("DEMO")) continue;
-            if (!parsed.contacts.some((c) => c.name === seedC.name)) {
-              parsed.contacts.push(seedC);
-            }
-          }
-          parsed.version = 8;
-        }
-        // Seed v9: extra random emoji + stickers added to the three DEMO
-        // chats. For saves below v9, replace each DEMO chat's messages
-        // with the v9 seed messages (matching saved messages by slot
-        // kind|dir|date|time keep their saved ids; user-added messages
-        // with no seed slot are preserved). Non-DEMO chats untouched.
-        if ((parsed.version || 0) < 9) {
-          const fresh = seedState();
-          for (const savedC of parsed.contacts) {
-            if (!savedC.name.startsWith("DEMO")) continue;
-            const seedC = fresh.contacts.find((c) => c.name === savedC.name);
-            if (!seedC) continue;
-            const slotKey = (mm: ChatMessage) => `${mm.kind}|${mm.dir}|${mm.date}|${mm.time}`;
-            const seedQueues = new Map<string, ChatMessage[]>();
-            for (const sm of seedC.messages) {
-              const q = seedQueues.get(slotKey(sm)) || [];
-              q.push(sm);
-              seedQueues.set(slotKey(sm), q);
-            }
-            const savedIdBySeedId = new Map<string, string>();
-            const usedSavedIds = new Set<string>();
-            for (const sm of savedC.messages) {
-              const q = seedQueues.get(slotKey(sm));
-              const nextSeed = q?.find((s) => !savedIdBySeedId.has(s.id));
-              if (nextSeed) {
-                savedIdBySeedId.set(nextSeed.id, sm.id);
-                usedSavedIds.add(sm.id);
-              }
-            }
-            const merged: ChatMessage[] = seedC.messages.map((sm) => {
-              const savedId = savedIdBySeedId.get(sm.id);
-              return savedId ? { ...sm, id: savedId } : sm;
-            });
-            for (const sm of savedC.messages) {
-              if (!usedSavedIds.has(sm.id)) merged.push(sm);
-            }
-            savedC.messages = sortMessages(merged);
-          }
-          parsed.version = 9;
-        }
-        // Seed v10: longer daily rhythm in the three DEMO chats (Dec 2–17
-        // with a short message most days, plus voice notes and one generic
-        // DEMO-marked photo per chat at different times). For saves below
-        // v10, replace each DEMO chat's messages with the v10 seed by slot
-        // (kind|dir|date|time), keeping saved ids; user-added messages with
-        // no seed slot are preserved. Non-DEMO chats untouched.
-        if ((parsed.version || 0) < 10) {
-          const fresh = seedState();
-          for (const savedC of parsed.contacts) {
-            if (!savedC.name.startsWith("DEMO")) continue;
-            const seedC = fresh.contacts.find((c) => c.name === savedC.name);
-            if (!seedC) continue;
-            const slotKey = (mm: ChatMessage) => `${mm.kind}|${mm.dir}|${mm.date}|${mm.time}`;
-            const seedQueues = new Map<string, ChatMessage[]>();
-            for (const sm of seedC.messages) {
-              const q = seedQueues.get(slotKey(sm)) || [];
-              q.push(sm);
-              seedQueues.set(slotKey(sm), q);
-            }
-            const savedIdBySeedId = new Map<string, string>();
-            const usedSavedIds = new Set<string>();
-            for (const sm of savedC.messages) {
-              const q = seedQueues.get(slotKey(sm));
-              const nextSeed = q?.find((s) => !savedIdBySeedId.has(s.id));
-              if (nextSeed) {
-                savedIdBySeedId.set(nextSeed.id, sm.id);
-                usedSavedIds.add(sm.id);
-              }
-            }
-            const merged: ChatMessage[] = seedC.messages.map((sm) => {
-              const savedId = savedIdBySeedId.get(sm.id);
-              return savedId ? { ...sm, id: savedId } : sm;
-            });
-            for (const sm of savedC.messages) {
-              if (!usedSavedIds.has(sm.id)) merged.push(sm);
-            }
-            savedC.messages = sortMessages(merged);
-          }
-          parsed.version = 10;
-        }
-        // Seed v11: two more DEMO sample chats (DEMO · Smile and
-        // DEMO · Rina) in the same short daily rhythm. For saves below
-        // v11, append any missing DEMO contact from the seed; never
-        // touch existing saved contacts or messages.
-        if ((parsed.version || 0) < 11) {
-          const fresh = seedState();
-          for (const seedC of fresh.contacts) {
-            if (!seedC.name.startsWith("DEMO")) continue;
-            if (!parsed.contacts.some((c) => c.name === seedC.name)) {
-              parsed.contacts.push(seedC);
-            }
-          }
-          parsed.version = 11;
-        }
         // One-time migration (2026-12-27): the old demo contacts were
         // replaced by the screenshot contact list. Keep Ummeda Sailoo
         // (with her full message history) and any contact the user
@@ -357,77 +250,6 @@ function loadState(): StudioState {
     }
   } catch { /* ignore */ }
   return seedState();
-}
-
-function CallingScreen({
-  name, avatar, kind, onEnd,
-}: {
-  name: string;
-  avatar?: string;
-  kind: "audio" | "video";
-  onEnd: () => void;
-}) {
-  const [secs, setSecs] = useState(0);
-  const [answered, setAnswered] = useState(false);
-  const [muted, setMuted] = useState(false);
-  const [speaker, setSpeaker] = useState(false);
-
-  useEffect(() => {
-    const t = setTimeout(() => setAnswered(true), 2600);
-    return () => clearTimeout(t);
-  }, []);
-
-  useEffect(() => {
-    if (!answered) return;
-    const iv = setInterval(() => setSecs((s) => s + 1), 1000);
-    return () => clearInterval(iv);
-  }, [answered]);
-
-  const fmt = (s: number) => {
-    const mm = Math.floor(s / 60);
-    const ss = s % 60;
-    return `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
-  };
-
-  return (
-    <div className="call-overlay" role="dialog" aria-label={kind === "video" ? "Video call" : "Audio call"}>
-      <div className="call-screen">
-        <div className="call-top">
-          <span className="call-kind">{kind === "video" ? "📹 Video call" : "📞 Audio call"}</span>
-        </div>
-        <div className="call-center">
-          <div className="call-avatar-wrap">
-            <ContactAvatar src={avatar} name={name} />
-          </div>
-          <div className="call-name-lg">{name}</div>
-          <div className="call-status">{answered ? fmt(secs) : "Calling…"}</div>
-        </div>
-        <div className="call-controls">
-          <button
-            type="button"
-            className={`call-ctl${muted ? " on" : ""}`}
-            aria-pressed={muted}
-            aria-label={muted ? "Unmute" : "Mute"}
-            onClick={() => setMuted((v) => !v)}
-          >
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden><rect x="9" y="2.5" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0h-2a4.5 4.5 0 0 1-9 0h-2zM11 17.5h2V21h-2z" /></svg>
-          </button>
-          <button type="button" className="call-end" aria-label="End call" onClick={onEnd}>
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden><path d="M12 9c-1.6 0-3.2.3-4.6.8v3.1c0 .4-.2.7-.6.9-.3.2-.7.1-1-.1l-2.1-1.6c-.3-.3-.5-.6-.5-1v-3.5c0-.5.3-1 .8-1.3C7.3 4.5 9.6 4 12 4s4.7.5 8 2.3c.5.3.8.8.8 1.3v3.5c0 .4-.2.7-.5 1l-2.1 1.6c-.3.2-.7.3-1 .1-.4-.2-.6-.5-.6-.9v-3.1C15.2 9.3 13.6 9 12 9z" transform="rotate(135 12 12)" /></svg>
-          </button>
-          <button
-            type="button"
-            className={`call-ctl${speaker ? " on" : ""}`}
-            aria-pressed={speaker}
-            aria-label={speaker ? "Earpiece" : "Speaker"}
-            onClick={() => setSpeaker((v) => !v)}
-          >
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden><path d="M3 9v6h4l5 4V5L7 9H3z" /><path d="M16 8.8a4.5 4.5 0 0 1 0 6.4M18.5 6a8 8 0 0 1 0 12" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" /></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function QRScanner({ onClose, onToast }: { onClose: () => void; onToast: (m: string) => void }) {
@@ -503,7 +325,6 @@ export default function ImoStudio() {
   const [editingContact, setEditingContact] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showQR, setShowQR] = useState(false);
-  const [activeCall, setActiveCall] = useState<{ contactId: string; kind: "audio" | "video" } | null>(null);
   const [scrollSignal, setScrollSignal] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -531,8 +352,7 @@ export default function ImoStudio() {
   useEffect(() => {
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
-      (window.navigator as any).standalone === true ||
-      Capacitor.isNativePlatform();
+      (window.navigator as any).standalone === true;
     document.body.classList.toggle("pwa-standalone", standalone);
   }, []);
 
@@ -590,14 +410,6 @@ export default function ImoStudio() {
 
   const patchContact = (id: string, fn: (c: Contact) => Contact) =>
     setState((s) => ({ ...s, contacts: s.contacts.map((c) => (c.id === id ? fn(c) : c)) }));
-
-  const togglePin = (id: string) => {
-    const target = state.contacts.find((c) => c.id === id);
-    if (!target) return;
-    const next = !target.pinned;
-    patchContact(id, (c) => ({ ...c, pinned: next }));
-    setToast(next ? `📌 ${target.name} পিন করা হয়েছে — লিস্টের উপরে থাকবে` : `📌 ${target.name}-এর পিন সরানো হয়েছে`);
-  };
 
   const openChat = (id: string) => {
     setState((s) => ({ ...s, activeId: id }));
@@ -791,27 +603,6 @@ export default function ImoStudio() {
     setToast("🎨 স্টিকার পাঠানো হয়েছে");
   };
 
-  const startCall = (contactId: string, kind: "audio" | "video") => {
-    setActiveCall({ contactId, kind });
-  };
-
-  const endCall = () => {
-    const call = activeCall;
-    setActiveCall(null);
-    if (!call) return;
-    const m: ChatMessage = {
-      id: uid(), kind: "call", dir: "out",
-      date: todayISO(),
-      time: new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toUpperCase(),
-      callType: call.kind === "video" ? "video" : "audio",
-      callDuration: "Tap to call again",
-      read: true,
-    };
-    patchContact(call.contactId, (c) => ({ ...c, messages: [...c.messages, m] }));
-    setScrollSignal((n) => n + 1);
-    setToast("📞 কল শেষ হয়েছে");
-  };
-
   const editingMsg = active?.messages.find((x) => x.id === editingMsgId) || null;
 
   return (
@@ -829,8 +620,6 @@ export default function ImoStudio() {
           canInstall={!!deferredPrompt}
           onToast={(msg) => setToast(msg)}
           onScanQR={() => setShowQR(true)}
-          onStartCall={(id, kind) => startCall(id, kind)}
-          onTogglePin={togglePin}
         />
       ) : (
         <div className="chat-wrap">
@@ -846,7 +635,6 @@ export default function ImoStudio() {
             onSendText={sendText}
             onSendSticker={sendSticker}
             scrollSignal={scrollSignal}
-            onStartCall={(kind) => startCall(active.id, kind)}
             onAddMessage={() => setShowAdd(true)}
           />
         </div>
@@ -896,18 +684,6 @@ export default function ImoStudio() {
 
       {toast && <div className="toast">{toast}</div>}
       {showQR && <QRScanner onClose={() => setShowQR(false)} onToast={(m) => setToast(m)} />}
-      {activeCall && (() => {
-        const cc = state.contacts.find((x) => x.id === activeCall.contactId);
-        if (!cc) return null;
-        return (
-          <CallingScreen
-            name={cc.name}
-            avatar={cc.avatar}
-            kind={activeCall.kind}
-            onEnd={endCall}
-          />
-        );
-      })()}
     </div>
   );
 }
