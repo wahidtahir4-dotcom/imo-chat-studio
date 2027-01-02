@@ -23,8 +23,8 @@ function loadState(): StudioState {
         // FIVE protected conversations that must never be mixed up or deleted:
         //  • "Ummeda Sailoo" — the long Dec 3–26 history (avatar av04, Photo preview)
         //  • "Ummeda" — yesterday's separate chat (2026-12-26, avatar av23)
-        //  • "Samim" — talking since Dec 1, money sent Dec 20 (avatar av24)
-        //  • "Wahid" — money sent Dec 22, then given a game paper (avatar av25)
+        //  • "Samim" — Bangladeshi-style chat, repeated calls, 600 Riyal/game on Dec 31 (avatar av24)
+        //  • "Wahid" — Indian-style Hinglish chat, payment/game paper on Dec 30 (avatar av25)
         //  • "Ismail" — Saudi expatriate; daily free-game requests Nov 1–Dec 13,
         //    money sent Dec 14, VIP game paper + 100% win Dec 16 (avatar av26)
         // If an older save lost either one (deleted/reset/imported), restore
@@ -69,6 +69,39 @@ function loadState(): StudioState {
                 for (const sm of saved.messages) {
                   const q = seedQueues.get(slotKey(sm));
                   const nextSeed = q?.find((s) => !savedIdBySeedId.has(s.id));
+                  if (nextSeed) {
+                    savedIdBySeedId.set(nextSeed.id, sm.id);
+                    usedSavedIds.add(sm.id);
+                  }
+                }
+                const merged: ChatMessage[] = seedC.messages.map((sm) => {
+                  const savedId = savedIdBySeedId.get(sm.id);
+                  return savedId ? { ...sm, id: savedId } : sm;
+                });
+                for (const sm of saved.messages) {
+                  if (!usedSavedIds.has(sm.id)) merged.push(sm);
+                }
+                saved.messages = sortMessages(merged);
+              }
+            }
+            // Seed v9: refreshed Samim/Wahid timelines and Ismail continuation. Match by slot so
+            // existing saved ids and user-added messages remain intact while
+            // new calls, dates, styles and game-paper events are added.
+            if ((parsed.version || 0) < 9 && (pname === "Samim" || pname === "Wahid" || pname === "Ismail")) {
+              const seedC = seedState().contacts.find((c) => c.name === pname);
+              if (seedC) {
+                const slotKey = (mm: ChatMessage) => `${mm.kind}|${mm.dir}|${mm.date}|${mm.time}`;
+                const seedQueues = new Map<string, ChatMessage[]>();
+                for (const sm of seedC.messages) {
+                  const q = seedQueues.get(slotKey(sm)) || [];
+                  q.push(sm);
+                  seedQueues.set(slotKey(sm), q);
+                }
+                const savedIdBySeedId = new Map<string, string>();
+                const usedSavedIds = new Set<string>();
+                for (const sm of saved.messages) {
+                  const q = seedQueues.get(slotKey(sm));
+                  const nextSeed = q?.find((candidate) => !savedIdBySeedId.has(candidate.id));
                   if (nextSeed) {
                     savedIdBySeedId.set(nextSeed.id, sm.id);
                     usedSavedIds.add(sm.id);
@@ -216,7 +249,7 @@ function loadState(): StudioState {
             }
           }
         }
-        if ((parsed.version || 0) < 7) parsed.version = 7;
+        if ((parsed.version || 0) < 9) parsed.version = 9;
         // One-time migration (2026-12-27): the old demo contacts were
         // replaced by the screenshot contact list. Keep Ummeda Sailoo
         // (with her full message history) and any contact the user
